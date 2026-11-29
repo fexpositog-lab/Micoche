@@ -1,0 +1,11 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">MiCoche</string>
+    <string name="title_activity_main">MiCoche</string>
+    <string name="package_name">com.micoche.app</string>
+    <string name="custom_url_scheme">com.micoche.app</string>
+    <string name="shortcut_park_short">Guardar sitio</string>
+    <string name="shortcut_park_long">Guardar sitio ahora</string>
+    <string name="shortcut_nav_short">Ir a mi coche</string>
+    <string name="shortcut_nav_long">Llévame a mi coche</string>
+</resources>

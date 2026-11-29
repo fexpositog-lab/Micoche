@@ -172,10 +172,21 @@
     }
     body.theme-light #modal-meter > div,
     body.theme-light #modal-history > div,
-    body.theme-light #modal-info > div {
+    body.theme-light #modal-info > div,
+    body.theme-light #modal-bluetooth > div {
       background-color: #FFFFFF !important;
       border-color: #E2E8F0 !important;
       color: #0F172A !important;
+    }
+    body.theme-light #modal-info .border-white\/5,
+    body.theme-light #modal-info .border-white\/10 {
+      border-color: #E2E8F0 !important;
+    }
+    body.theme-light #modal-info .divide-white\/5 > :not([hidden]) ~ :not([hidden]) {
+      border-color: #E2E8F0 !important;
+    }
+    body.theme-light #modal-info .text-emerald-400 {
+      color: #059669 !important;
     }
     /* Toast animado */
     .toast-anim {
@@ -320,10 +331,16 @@
           <span class="text-xs font-semibold tracking-wider uppercase text-emerald-400">Radar Activo</span>
           <p id="parking-hint-text" class="text-sm font-medium text-slate-300">Arrastra o pulsa el mapa para afinar el punto.</p>
         </div>
-        <button id="btn-history" type="button" aria-label="Ver historial de plazas" class="px-3 py-1.5 rounded-xl bg-slate-800 text-xs font-semibold text-slate-300 hover:text-white border border-white/5 active:scale-95 transition-all flex items-center gap-1.5">
-          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
-          Historial
-        </button>
+        <div class="flex items-center gap-1.5 shrink-0">
+          <button id="btn-bluetooth-config" type="button" aria-label="Configurar aparcamiento automático por Bluetooth" class="px-2.5 py-1.5 rounded-xl bg-slate-800 text-xs font-semibold text-slate-300 hover:text-white border border-white/5 active:scale-95 transition-all flex items-center gap-1.5">
+            <span id="bt-status-dot" class="w-2 h-2 rounded-full bg-slate-500"></span>
+            <span id="bt-btn-label">Auto-BT</span>
+          </button>
+          <button id="btn-history" type="button" aria-label="Ver historial de plazas" class="px-3 py-1.5 rounded-xl bg-slate-800 text-xs font-semibold text-slate-300 hover:text-white border border-white/5 active:scale-95 transition-all flex items-center gap-1.5">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+            Historial
+          </button>
+        </div>
       </div>
 
       <!-- Botón Maestro "HE APARCADO AQUÍ" (64px altura, alto contraste) -->
@@ -408,7 +425,7 @@
             </div>
           </div>
 
-          <label class="px-3 py-2 rounded-xl bg-slate-800 text-xs font-bold text-slate-200 hover:text-white cursor-pointer active:scale-95 transition-all">
+          <label id="camera-capture-label" class="px-3 py-2 rounded-xl bg-slate-800 text-xs font-bold text-slate-200 hover:text-white cursor-pointer active:scale-95 transition-all">
             <span>Capturar</span>
             <input id="camera-input" type="file" accept="image/*" capture="environment" class="hidden">
           </label>
@@ -514,45 +531,162 @@
     </div>
   </div>
 
-  <!-- Modal 4: Información de la Aplicación y Desarrollador -->
-  <div id="modal-info" class="hidden fixed inset-0 z-[2000] bg-slate-950/80 backdrop-blur-md flex items-center justify-center p-4">
-    <div class="w-full max-w-sm rounded-3xl bg-slate-900 border border-white/10 p-6 flex flex-col gap-4 shadow-2xl">
-      <div class="flex items-center justify-between">
-        <h3 class="text-base font-bold text-slate-100">MiCoche - ParkLab</h3>
-        <button id="close-info-modal" type="button" class="text-slate-400 hover:text-white p-1">
+  <!-- Modal 4: Actualizaciones, Novedades e Información de la Aplicación -->
+  <div id="modal-info" class="hidden fixed inset-0 z-[2000] bg-slate-950/80 backdrop-blur-md flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="info-modal-title">
+    <div class="w-full max-w-sm max-h-[86vh] rounded-3xl bg-slate-900 border border-white/10 p-5 flex flex-col gap-4 shadow-2xl overflow-y-auto no-scrollbar">
+      <!-- Cabecera -->
+      <div class="flex items-center justify-between shrink-0">
+        <div class="flex items-center gap-2.5">
+          <img src="./icons/icon-192.png" alt="MiCoche" width="28" height="28" class="w-7 h-7 rounded-lg shadow-sm" />
+          <div>
+            <h3 id="info-modal-title" class="text-base font-bold text-slate-100 leading-tight">MiCoche · Actualizaciones</h3>
+            <span id="app-installed-badge" class="text-[11px] font-medium text-slate-400">Versión instalada v1.1.0</span>
+          </div>
+        </div>
+        <button id="close-info-modal" type="button" aria-label="Cerrar información" class="text-slate-400 hover:text-white p-2 rounded-xl transition-colors">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
         </button>
       </div>
 
-      <p class="text-xs text-slate-300 leading-relaxed">
-        PWA táctica y autónoma diseñada para estacionar y recuperar tu vehículo sin fricción, incluso en condiciones de baja cobertura y parkings subterráneos.
-      </p>
-
-      <div class="p-3.5 rounded-2xl bg-slate-950 border border-white/5 flex flex-col gap-2">
-        <span class="text-xs font-semibold text-emerald-400">Funcionalidades Tácticas:</span>
-        <ul class="text-[11px] text-slate-400 space-y-1 list-disc list-inside">
-          <li>Radar Brújula con respuesta háptica.</li>
-          <li>Geocodificación inversa OpenStreetMap.</li>
-          <li>Caché sin conexión para mapas.</li>
-          <li>Parquímetro inteligente con semáforo.</li>
-          <li>Visor de ticket con modo linterna.</li>
-          <li>Bloqueo de pantalla activa (WakeLock).</li>
-        </ul>
-      </div>
-
-      <div class="pt-2 border-t border-white/5 flex flex-col gap-2.5">
-        <div class="flex items-center justify-between text-xs text-slate-400">
-          <span>Desarrollador:</span>
-          <span class="font-bold text-emerald-400 text-sm">Paco Expósito</span>
+      <!-- Bloque 1: Acciones de Actualización -->
+      <div class="flex flex-col gap-2">
+        <span class="text-[11px] font-bold uppercase tracking-wider text-emerald-400 px-1">Actualizaciones</span>
+        <div class="rounded-2xl bg-slate-950 border border-white/5 overflow-hidden">
+          <!-- Botón Buscar actualizaciones -->
+          <button id="btn-check-updates" type="button" class="w-full p-3.5 flex items-center gap-3 text-left hover:bg-white/5 active:scale-[0.99] transition-all">
+            <div class="w-9 h-9 rounded-xl bg-emerald-500/15 text-emerald-400 flex items-center justify-center shrink-0">
+              <svg id="update-refresh-icon" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+              </svg>
+            </div>
+            <div class="flex-1 min-w-0">
+              <div class="flex items-center gap-2">
+                <span id="update-status-title" class="text-sm font-bold text-slate-100 truncate">Buscar actualizaciones</span>
+                <span id="update-status-dot" class="w-2 h-2 rounded-full bg-emerald-400 shrink-0"></span>
+              </div>
+              <p id="update-last-checked" class="text-[11px] text-slate-400 truncate">Toca para comprobar si hay mejoras</p>
+            </div>
+          </button>
         </div>
 
-        <!-- Botón Ko-fi Desarrollador -->
-        <a href="https://ko-fi.com/fexpositog" target="_blank" rel="noopener noreferrer" class="w-full py-3.5 px-4 rounded-2xl bg-gradient-to-r from-[#FF5E5B] to-[#FF424D] hover:from-[#e04e4b] hover:to-[#e03741] text-white font-black text-xs sm:text-sm flex items-center justify-center gap-2.5 shadow-xl shadow-red-500/25 active:scale-95 transition-all">
-          <svg class="w-5 h-5 fill-current shrink-0" viewBox="0 0 24 24">
-            <path d="M23.881 8.948c-.024-.61-.353-1.157-.862-1.46-1.042-.622-2.585-.826-4.526-.607-.038-.073-.082-.143-.131-.212C16.89 4.542 14.154 3 11 3 6.029 3 2 7.029 2 12c0 4.148 2.805 7.643 6.643 8.685.876.237 1.838.315 2.857.315 4.673 0 8.5-3.827 8.5-8.5 0-.44-.032-.873-.095-1.296 1.704-.156 3.018-.614 3.737-1.391.22-.239.319-.526.239-.865zm-5.467 1.777c-.12.44-.277.863-.467 1.267-.282.6-.641 1.151-1.066 1.636C15.702 14.996 13.518 16 11 16c-2.209 0-4-1.791-4-4s1.791-4 4-4c1.236 0 2.348.562 3.084 1.442.274.327.497.7.662 1.107.086.211.156.43.208.654.896-.067 1.954-.038 2.51.127.18.053.27.168.27.322 0 .093-.035.197-.103.273-.132.148-.528.324-1.75.297z"/>
-          </svg>
-          <span>Invitar a un café en Ko-fi a Paco Expósito</span>
-        </a>
+        <!-- Botón nativo: Descargar y actualizar (solo visible en APK cuando hay nueva versión) -->
+        <div id="native-update-action" class="hidden flex-col gap-2 pt-1">
+          <button id="btn-download-update" type="button" class="w-full min-h-[56px] px-4 py-3 rounded-2xl bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-400 hover:to-teal-400 text-white font-bold text-sm flex items-center justify-center gap-2.5 shadow-lg shadow-emerald-500/25 active:scale-[0.98] transition-all">
+            <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+            </svg>
+            <span id="btn-download-update-label">Descargar y actualizar</span>
+          </button>
+          <div id="update-progress-wrap" class="hidden flex-col gap-1 px-1">
+            <div class="w-full h-2 rounded-full bg-slate-800 overflow-hidden">
+              <div id="update-progress-bar" class="h-full bg-emerald-400 transition-all duration-150" style="width: 0%"></div>
+            </div>
+            <span id="update-progress-text" class="text-[11px] font-medium text-slate-400 text-center">Descargando APK...</span>
+          </div>
+        </div>
+
+        <!-- Botón Web (PWA): Descargar App Android (APK) -->
+        <div id="web-apk-action" class="hidden pt-1">
+          <a id="btn-web-download-apk" href="https://github.com/fexpositog-lab/Micoche/releases/latest" target="_blank" rel="noopener noreferrer" class="w-full min-h-[56px] px-4 py-3 rounded-2xl bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-400 hover:to-teal-400 text-white font-bold text-sm flex items-center justify-center gap-2.5 shadow-lg shadow-emerald-500/25 active:scale-[0.98] transition-all">
+            <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+            </svg>
+            <span>Descargar la App Android (APK)</span>
+          </a>
+        </div>
+      </div>
+
+      <!-- Bloque 2: Log de Cambios (Novedades) -->
+      <div class="p-4 rounded-2xl bg-slate-950 border border-white/5 flex flex-col gap-2.5">
+        <span class="text-[10px] font-bold uppercase tracking-wider text-emerald-400">Novedades</span>
+        <div>
+          <h4 id="changelog-version-title" class="text-base font-bold text-slate-100">MiCoche v1.1.0</h4>
+          <p id="changelog-subtitle" class="text-xs text-slate-400 mt-0.5">Mejoras y características destacadas de esta versión</p>
+        </div>
+        <div class="border-t border-white/5 pt-2.5">
+          <ul id="changelog-list" class="flex flex-col gap-2.5 text-xs text-slate-300">
+            <li class="flex flex-col gap-0.5">
+              <span class="font-bold text-slate-100">Radar Brújula & Háptica:</span>
+              <span class="text-slate-400">Guía direccional precisa hacia tu vehículo con vibración táctica.</span>
+            </li>
+            <li class="flex flex-col gap-0.5">
+              <span class="font-bold text-slate-100">Auto-Aparcamiento Bluetooth:</span>
+              <span class="text-slate-400">Detección automática al apagar el coche en la versión Android.</span>
+            </li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- Bloque 3: Información Actual de la App y Desarrollador -->
+      <div class="p-4 rounded-2xl bg-slate-950 border border-white/5 flex flex-col gap-3">
+        <p id="app-info-desc" class="text-xs text-slate-300 leading-relaxed">
+          PWA táctica y autónoma diseñada para estacionar y recuperar tu vehículo sin fricción, incluso en condiciones de baja cobertura y parkings subterráneos.
+        </p>
+
+        <div class="flex flex-col gap-1.5">
+          <span class="text-xs font-semibold text-emerald-400">Funcionalidades Tácticas:</span>
+          <ul id="tactical-features-list" class="text-[11px] text-slate-400 space-y-1 list-disc list-inside">
+            <li>Radar Brújula con respuesta háptica.</li>
+            <li>Geocodificación inversa OpenStreetMap.</li>
+            <li>Caché sin conexión para mapas.</li>
+            <li>Parquímetro inteligente con semáforo.</li>
+            <li>Visor de ticket con modo linterna.</li>
+            <li>Bloqueo de pantalla activa (WakeLock).</li>
+          </ul>
+        </div>
+
+        <div class="pt-2.5 border-t border-white/5 flex flex-col gap-2.5">
+          <div class="flex items-center justify-between text-xs text-slate-400">
+            <span>Desarrollador:</span>
+            <span class="font-bold text-emerald-400 text-sm">Paco Expósito</span>
+          </div>
+
+          <!-- Botón Ko-fi Desarrollador -->
+          <a href="https://ko-fi.com/fexpositog" target="_blank" rel="noopener noreferrer" class="w-full min-h-[52px] py-3 px-4 rounded-2xl bg-gradient-to-r from-[#FF5E5B] to-[#FF424D] hover:from-[#e04e4b] hover:to-[#e03741] text-white font-black text-xs sm:text-sm flex items-center justify-center gap-2.5 shadow-xl shadow-red-500/25 active:scale-95 transition-all">
+            <svg class="w-5 h-5 fill-current shrink-0" viewBox="0 0 24 24">
+              <path d="M23.881 8.948c-.024-.61-.353-1.157-.862-1.46-1.042-.622-2.585-.826-4.526-.607-.038-.073-.082-.143-.131-.212C16.89 4.542 14.154 3 11 3 6.029 3 2 7.029 2 12c0 4.148 2.805 7.643 6.643 8.685.876.237 1.838.315 2.857.315 4.673 0 8.5-3.827 8.5-8.5 0-.44-.032-.873-.095-1.296 1.704-.156 3.018-.614 3.737-1.391.22-.239.319-.526.239-.865zm-5.467 1.777c-.12.44-.277.863-.467 1.267-.282.6-.641 1.151-1.066 1.636C15.702 14.996 13.518 16 11 16c-2.209 0-4-1.791-4-4s1.791-4 4-4c1.236 0 2.348.562 3.084 1.442.274.327.497.7.662 1.107.086.211.156.43.208.654.896-.067 1.954-.038 2.51.127.18.053.27.168.27.322 0 .093-.035.197-.103.273-.132.148-.528.324-1.75.297z"/>
+            </svg>
+            <span>Invitar a un café en Ko-fi a Paco Expósito</span>
+          </a>
+        </div>
+      </div>
+
+      <p id="info-footer-version" class="text-[11px] text-slate-400 text-center pb-1">MiCoche 1.1.0</p>
+    </div>
+  </div>
+
+  <!-- Modal 5: Aparcamiento Automático por Bluetooth -->
+  <div id="modal-bluetooth" class="hidden fixed inset-0 z-[2000] bg-slate-950/80 backdrop-blur-md flex items-center justify-center p-4">
+    <div class="w-full max-w-sm rounded-3xl bg-slate-900 border border-white/10 p-6 flex flex-col gap-4 shadow-2xl">
+      <div class="flex items-center justify-between">
+        <div class="flex items-center gap-2">
+          <span class="w-2.5 h-2.5 rounded-full bg-blue-500"></span>
+          <h3 class="text-base font-bold text-slate-100">Auto-Aparcamiento Bluetooth</h3>
+        </div>
+        <button id="close-bt-modal" type="button" class="text-slate-400 hover:text-white p-1">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+        </button>
+      </div>
+
+      <p class="text-xs text-slate-400 leading-relaxed">
+        Selecciona el manos libres o radio de tu coche. Al apagar el motor y desconectarse el Bluetooth, MiCoche guardará la ubicación GPS automáticamente en segundo plano.
+      </p>
+
+      <div id="bt-active-banner" class="hidden p-3 rounded-2xl bg-emerald-950/50 border border-emerald-500/30 flex items-center justify-between gap-2">
+        <div class="flex flex-col min-w-0">
+          <span class="text-[10px] uppercase tracking-wider font-bold text-emerald-400">Escucha Activa</span>
+          <span id="bt-active-name" class="text-xs font-bold text-slate-100 truncate">Coche vinculado</span>
+        </div>
+        <button id="btn-bt-disable" type="button" class="px-3 py-1.5 rounded-xl bg-red-950/60 border border-red-500/30 text-red-400 text-xs font-bold shrink-0 active:scale-95 transition-all">
+          Desactivar
+        </button>
+      </div>
+
+      <div class="flex flex-col gap-2">
+        <span class="text-xs font-semibold text-slate-300">Dispositivos emparejados:</span>
+        <div id="bt-devices-list" class="flex flex-col gap-2 max-h-56 overflow-y-auto no-scrollbar">
+          <p class="text-xs text-slate-500 py-3 text-center">Cargando dispositivos...</p>
+        </div>
       </div>
     </div>
   </div>
@@ -561,12 +695,434 @@
   <script>
     // --- === SERVICIOS NATIVOS & GESTORES DE DATOS === ---
 
-    // 1. StorageManager: Persistencia Local e IndexedDB para fotos
+    // 0. NativeBridge: Capa de abstracción híbrida (Capacitor Nativo vs PWA Web)
+    const NativeBridge = {
+      isNative() {
+        return !!(window.Capacitor && typeof window.Capacitor.isNativePlatform === 'function' && window.Capacitor.isNativePlatform());
+      },
+
+      getPlugin(name) {
+        return (window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins[name]) || null;
+      },
+
+      async hapticImpact(style = 'MEDIUM') {
+        const Haptics = this.getPlugin('Haptics');
+        if (this.isNative() && Haptics) {
+          try {
+            await Haptics.impact({ style });
+            return;
+          } catch (e) {}
+        }
+        if ('vibrate' in navigator) {
+          try { navigator.vibrate(style === 'LIGHT' ? 15 : 30); } catch (e) {}
+        }
+      },
+
+      async hapticNotification(type = 'SUCCESS') {
+        const Haptics = this.getPlugin('Haptics');
+        if (this.isNative() && Haptics) {
+          try {
+            await Haptics.notification({ type });
+            return;
+          } catch (e) {}
+        }
+        if ('vibrate' in navigator) {
+          try { navigator.vibrate(type === 'WARNING' ? [60, 40, 60] : [40, 30, 80]); } catch (e) {}
+        }
+      },
+
+      async hapticVibrate(duration = 150) {
+        const Haptics = this.getPlugin('Haptics');
+        if (this.isNative() && Haptics) {
+          try {
+            await Haptics.vibrate({ duration });
+            return;
+          } catch (e) {}
+        }
+        if ('vibrate' in navigator) {
+          try { navigator.vibrate([150, 75, 150]); } catch (e) {}
+        }
+      },
+
+      openNavigation(lat, lng, mode = 'walking') {
+        const webUrl = `https://www.google.com/maps/dir/?api=1&destination=${lat},${lng}&travelmode=${mode}`;
+        if (this.isNative()) {
+          try {
+            const geoUrl = `geo:${lat},${lng}?q=${lat},${lng}(Mi+Coche)`;
+            window.location.href = geoUrl;
+            return;
+          } catch (e) {}
+        }
+        window.open(webUrl, '_blank');
+      },
+
+      exitApp() {
+        const CarBluetooth = this.getPlugin('CarBluetooth');
+        if (this.isNative() && CarBluetooth && typeof CarBluetooth.exitApp === 'function') {
+          try {
+            CarBluetooth.exitApp();
+            return;
+          } catch (e) {}
+        }
+        if (window.navigator && window.navigator.app && typeof window.navigator.app.exitApp === 'function') {
+          try { window.navigator.app.exitApp(); } catch (e) {}
+        }
+      }
+    };
+
+    // 0b. NotificationService: Alertas locales nativas (Parquímetro y Cercanía)
+    const NotificationService = {
+      METER_WARN_ID: 1001,
+      METER_END_ID: 1002,
+      NEAR_CAR_ID: 1003,
+
+      async requestPermission() {
+        const LocalNotifications = NativeBridge.getPlugin('LocalNotifications');
+        if (NativeBridge.isNative() && LocalNotifications) {
+          try {
+            const res = await LocalNotifications.requestPermissions();
+            return res.display === 'granted';
+          } catch (e) {
+            return false;
+          }
+        }
+        if ('Notification' in window) {
+          if (Notification.permission === 'granted') return true;
+          if (Notification.permission === 'default') {
+            try {
+              const perm = await Notification.requestPermission();
+              return perm === 'granted';
+            } catch (e) {
+              return false;
+            }
+          }
+        }
+        return false;
+      },
+
+      async scheduleMeterAlerts(endTimestamp) {
+        const LocalNotifications = NativeBridge.getPlugin('LocalNotifications');
+        if (!NativeBridge.isNative() || !LocalNotifications || !endTimestamp) return;
+
+        try {
+          await this.cancelMeterAlerts();
+          const granted = await this.requestPermission();
+          if (!granted) return;
+
+          const now = Date.now();
+          const warnTimestamp = endTimestamp - (10 * 60 * 1000);
+          const notifications = [];
+
+          if (warnTimestamp > now + 5000) {
+            notifications.push({
+              id: this.METER_WARN_ID,
+              title: '⏰ MiCoche - Parquímetro por vencer',
+              body: 'Quedan 10 minutos para que venza tu ticket de estacionamiento.',
+              schedule: { at: new Date(warnTimestamp), allowWhileIdle: true }
+            });
+          }
+
+          if (endTimestamp > now + 5000) {
+            notifications.push({
+              id: this.METER_END_ID,
+              title: '🚨 MiCoche - ¡Parquímetro agotado!',
+              body: 'Tu tiempo de estacionamiento ha vencido.',
+              schedule: { at: new Date(endTimestamp), allowWhileIdle: true }
+            });
+          }
+
+          if (notifications.length > 0) {
+            await LocalNotifications.schedule({ notifications });
+          }
+        } catch (e) {
+          console.warn('[LocalNotifications] Error programando alertas:', e);
+        }
+      },
+
+      async cancelMeterAlerts() {
+        const LocalNotifications = NativeBridge.getPlugin('LocalNotifications');
+        if (!NativeBridge.isNative() || !LocalNotifications) return;
+        try {
+          await LocalNotifications.cancel({
+            notifications: [{ id: this.METER_WARN_ID }, { id: this.METER_END_ID }]
+          });
+        } catch (e) {}
+      },
+
+      async notifyNearCar(dist) {
+        const LocalNotifications = NativeBridge.getPlugin('LocalNotifications');
+        if (NativeBridge.isNative() && LocalNotifications) {
+          try {
+            const granted = await this.requestPermission();
+            if (!granted) return;
+            await LocalNotifications.schedule({
+              notifications: [{
+                id: this.NEAR_CAR_ID,
+                title: 'MiCoche - ¡Vehículo cerca!',
+                body: `Estás a solo ${dist} metros de tu coche. Toca para ver la brújula táctica.`,
+                schedule: { at: new Date(Date.now() + 500) }
+              }]
+            });
+            return;
+          } catch (e) {}
+        }
+        if ('Notification' in window && Notification.permission === 'granted') {
+          try {
+            new Notification('MiCoche - ¡Vehículo cerca!', {
+              body: `Estás a solo ${dist} metros de tu coche. Toca para ver la brújula táctica.`,
+              icon: './icons/icon-192.png'
+            });
+          } catch (e) {}
+        }
+      }
+    };
+
+    // 0c. BluetoothService: Aparcamiento automático por desconexión Bluetooth
+    const BluetoothService = {
+      async init() {
+        const CarBluetooth = NativeBridge.getPlugin('CarBluetooth');
+        if (!NativeBridge.isNative() || !CarBluetooth) return;
+
+        try {
+          const status = await CarBluetooth.getStatus();
+          this.updateStatusUI(status.enabled, status.name);
+
+          if (typeof CarBluetooth.addListener === 'function') {
+            CarBluetooth.addListener('carAutoParked', (spot) => {
+              if (!spot || !spot.lat || !spot.lng) return;
+              AppState.activeSpot = spot;
+              StorageManager.setActiveSpot(spot);
+              UIManager.setMode(2);
+              NativeBridge.hapticNotification('SUCCESS');
+              UIManager.showToast('🚗 ¡Aparcamiento guardado vía Bluetooth!');
+            });
+
+            CarBluetooth.addListener('carAutoRecovered', (data) => {
+              if (AppState.currentMode !== 2 && !AppState.activeSpot) return;
+              UIManager.releaseCurrentSpot(
+                '🚗 ¡Vehículo conectado por Bluetooth! Plaza liberada.',
+                true // Cerrar app para no gastar batería
+              );
+            });
+          }
+        } catch (e) {}
+      },
+
+      updateStatusUI(enabled, deviceName) {
+        const dot = document.getElementById('bt-status-dot');
+        const label = document.getElementById('bt-btn-label');
+        const banner = document.getElementById('bt-active-banner');
+        const activeName = document.getElementById('bt-active-name');
+
+        if (enabled && deviceName) {
+          if (dot) dot.className = 'w-2 h-2 rounded-full bg-blue-400 animate-pulse';
+          if (label) label.textContent = 'BT Activo';
+          if (banner) banner.classList.remove('hidden');
+          if (activeName) activeName.textContent = deviceName;
+        } else {
+          if (dot) dot.className = 'w-2 h-2 rounded-full bg-slate-500';
+          if (label) label.textContent = 'Auto-BT';
+          if (banner) banner.classList.add('hidden');
+        }
+      },
+
+      async openModal() {
+        const modal = document.getElementById('modal-bluetooth');
+        const list = document.getElementById('bt-devices-list');
+        if (!modal || !list) return;
+
+        const CarBluetooth = NativeBridge.getPlugin('CarBluetooth');
+        if (!NativeBridge.isNative() || !CarBluetooth) {
+          UIManager.showToast('ℹ️ El Auto-Bluetooth requiere la app Android instalada.');
+          return;
+        }
+
+        modal.classList.remove('hidden');
+        list.innerHTML = '';
+        const loadingMsg = document.createElement('p');
+        loadingMsg.className = 'text-xs text-slate-400 py-3 text-center';
+        loadingMsg.textContent = 'Cargando dispositivos emparejados...';
+        list.appendChild(loadingMsg);
+
+        try {
+          const status = await CarBluetooth.getStatus();
+          this.updateStatusUI(status.enabled, status.name);
+
+          const perm = await CarBluetooth.requestBluetoothPermissions();
+          if (!perm.granted) {
+            list.innerHTML = '';
+            const errMsg = document.createElement('p');
+            errMsg.className = 'text-xs text-amber-400 py-3 text-center';
+            errMsg.textContent = 'Permiso de Bluetooth denegado. Concédelo en Ajustes para listar tu coche.';
+            list.appendChild(errMsg);
+            return;
+          }
+
+          await NotificationService.requestPermission();
+          const res = await CarBluetooth.getPairedDevices();
+          const devices = (res && res.devices) || [];
+          list.innerHTML = '';
+
+          if (devices.length === 0) {
+            const emptyMsg = document.createElement('p');
+            emptyMsg.className = 'text-xs text-slate-500 py-3 text-center';
+            emptyMsg.textContent = 'No hay dispositivos Bluetooth emparejados en este teléfono.';
+            list.appendChild(emptyMsg);
+            return;
+          }
+
+          devices.forEach((dev) => {
+            const row = document.createElement('button');
+            row.type = 'button';
+            row.className = 'w-full p-3 rounded-2xl bg-slate-950 hover:bg-slate-800 border border-white/5 flex items-center justify-between gap-2 text-left active:scale-[0.98] transition-all';
+
+            const info = document.createElement('div');
+            info.className = 'flex flex-col min-w-0';
+
+            const nameEl = document.createElement('span');
+            nameEl.className = 'text-xs font-bold text-slate-100 truncate';
+            nameEl.textContent = dev.name || 'Dispositivo Bluetooth';
+
+            const macEl = document.createElement('span');
+            macEl.className = 'text-[10px] text-slate-500 num-tabular';
+            macEl.textContent = dev.address;
+
+            info.appendChild(nameEl);
+            info.appendChild(macEl);
+
+            const actionBadge = document.createElement('span');
+            const isSelected = status.enabled && status.address === dev.address;
+            actionBadge.className = isSelected
+              ? 'px-2.5 py-1 rounded-lg bg-emerald-600 text-[11px] font-bold text-slate-950 shrink-0'
+              : 'px-2.5 py-1 rounded-lg bg-blue-600/20 border border-blue-500/30 text-[11px] font-bold text-blue-400 shrink-0';
+            actionBadge.textContent = isSelected ? 'Activo' : 'Vincular';
+
+            row.appendChild(info);
+            row.appendChild(actionBadge);
+
+            row.addEventListener('click', async () => {
+              try {
+                await CarBluetooth.enableAutoParking({ address: dev.address, name: dev.name || 'Coche' });
+                this.updateStatusUI(true, dev.name || 'Coche');
+                NativeBridge.hapticNotification('SUCCESS');
+                UIManager.showToast(`✅ Auto-aparcamiento activado para ${dev.name || 'tu coche'}`);
+                modal.classList.add('hidden');
+              } catch (e) {
+                UIManager.showToast('⚠️ Error activando servicio Bluetooth');
+              }
+            });
+
+            list.appendChild(row);
+          });
+        } catch (err) {
+          list.innerHTML = '';
+          const errMsg = document.createElement('p');
+          errMsg.className = 'text-xs text-red-400 py-3 text-center';
+          errMsg.textContent = 'No se pudo acceder al adaptador Bluetooth.';
+          list.appendChild(errMsg);
+        }
+      },
+
+      async disable() {
+        const CarBluetooth = NativeBridge.getPlugin('CarBluetooth');
+        if (!NativeBridge.isNative() || !CarBluetooth) return;
+        try {
+          await CarBluetooth.disableAutoParking();
+          this.updateStatusUI(false, '');
+          NativeBridge.hapticImpact('LIGHT');
+          UIManager.showToast('Auto-aparcamiento Bluetooth desactivado');
+        } catch (e) {}
+      }
+    };
+
+    // 0d. ShortcutService: Accesos directos nativos desde el icono (App Shortcuts)
+    const ShortcutService = {
+      async init() {
+        const CarBluetooth = NativeBridge.getPlugin('CarBluetooth');
+        if (!NativeBridge.isNative() || !CarBluetooth) return;
+
+        window.addEventListener('appShortcut', (e) => {
+          const action = e && e.detail ? e.detail.action : (e && e.action ? e.action : null);
+          if (action) this.handleAction(action);
+        });
+
+        try {
+          const res = await CarBluetooth.getPendingShortcut();
+          if (res && res.action) {
+            this.handleAction(res.action);
+          }
+        } catch (e) {}
+      },
+
+      handleAction(action) {
+        if (action === 'com.micoche.app.ACTION_PARK_NOW') {
+          if (AppState.currentMode === 2) {
+            UIManager.showToast('ℹ️ Ya tienes un coche aparcado activo.');
+            return;
+          }
+          const tryPark = (attempts = 0) => {
+            if (AppState.pinnedLat || AppState.userLat) {
+              const btn = document.getElementById('btn-park-here');
+              if (btn) btn.click();
+            } else if (attempts < 10) {
+              setTimeout(() => tryPark(attempts + 1), 400);
+            } else {
+              UIManager.showToast('⚠️ Esperando señal GPS para guardar el sitio.');
+            }
+          };
+          tryPark(0);
+        } else if (action === 'com.micoche.app.ACTION_NAVIGATE_CAR') {
+          if (AppState.currentMode === 2 && AppState.activeSpot) {
+            NativeBridge.hapticImpact('LIGHT');
+            NativeBridge.openNavigation(AppState.activeSpot.lat, AppState.activeSpot.lng, 'walking');
+          } else {
+            UIManager.showToast('ℹ️ No hay ningún coche aparcado guardado.');
+          }
+        }
+      }
+    };
+
+    // 1. StorageManager: Persistencia Blindada (Preferences Nativo + localStorage + IndexedDB)
     const StorageManager = {
       DB_NAME: 'MiCocheDB',
       DB_VERSION: 1,
       STORE_PHOTOS: 'photos',
+      PREF_KEYS: ['micoche_active_spot', 'micoche_spot_history', 'micoche_theme'],
       db: null,
+
+      async initPreferences() {
+        const Preferences = NativeBridge.getPlugin('Preferences');
+        if (!NativeBridge.isNative() || !Preferences) return;
+        for (const key of this.PREF_KEYS) {
+          try {
+            const { value } = await Preferences.get({ key });
+            if (value !== null && value !== undefined) {
+              localStorage.setItem(key, value);
+            } else {
+              const localVal = localStorage.getItem(key);
+              if (localVal !== null) {
+                await Preferences.set({ key, value: localVal });
+              }
+            }
+          } catch (e) {}
+        }
+      },
+
+      setPref(key, value) {
+        try { localStorage.setItem(key, value); } catch (e) {}
+        const Preferences = NativeBridge.getPlugin('Preferences');
+        if (NativeBridge.isNative() && Preferences) {
+          Preferences.set({ key, value: String(value) }).catch(() => {});
+        }
+      },
+
+      removePref(key) {
+        try { localStorage.removeItem(key); } catch (e) {}
+        const Preferences = NativeBridge.getPlugin('Preferences');
+        if (NativeBridge.isNative() && Preferences) {
+          Preferences.remove({ key }).catch(() => {});
+        }
+      },
 
       async initDB() {
         if (!('indexedDB' in window)) return null;
@@ -639,13 +1195,13 @@
 
       setActiveSpot(spotData) {
         try {
-          localStorage.setItem('micoche_active_spot', JSON.stringify(spotData));
+          this.setPref('micoche_active_spot', JSON.stringify(spotData));
         } catch (e) {}
       },
 
       clearActiveSpot() {
         try {
-          localStorage.removeItem('micoche_active_spot');
+          this.removePref('micoche_active_spot');
         } catch (e) {}
       },
 
@@ -663,7 +1219,7 @@
           const history = this.getHistory();
           history.unshift({ ...spotData, archivedAt: Date.now() });
           const trimmed = history.slice(0, 3); // Guardar estrictamente las últimas 3 plazas
-          localStorage.setItem('micoche_spot_history', JSON.stringify(trimmed));
+          this.setPref('micoche_spot_history', JSON.stringify(trimmed));
         } catch (e) {}
       }
     };
@@ -793,17 +1349,41 @@
         }
       },
 
-      startWatching(onSuccess, onError) {
-        if (!('geolocation' in navigator)) {
-          if (onError) onError(new Error('Geolocalización no soportada'));
-          return;
-        }
-
+      async startWatching(onSuccess, onError) {
         const options = {
           enableHighAccuracy: true,
           timeout: 15000,
           maximumAge: 1000
         };
+
+        const Geolocation = NativeBridge.getPlugin('Geolocation');
+        if (NativeBridge.isNative() && Geolocation) {
+          try {
+            const perm = await Geolocation.requestPermissions();
+            if (perm.location === 'denied' && perm.coarseLocation === 'denied') {
+              if (onError) onError({ code: 1, message: 'Permiso de ubicación denegado' });
+              return;
+            }
+            this.watchId = await Geolocation.watchPosition(options, (pos, err) => {
+              if (err) {
+                if (onError) onError({ code: err.code || 2, message: err.message || 'Error GPS nativo' });
+                return;
+              }
+              if (pos) {
+                this.currentPos = pos;
+                if (onSuccess) onSuccess(pos);
+              }
+            });
+            return;
+          } catch (e) {
+            console.warn('[Capacitor Geolocation Fallback]', e);
+          }
+        }
+
+        if (!('geolocation' in navigator)) {
+          if (onError) onError(new Error('Geolocalización no soportada'));
+          return;
+        }
 
         this.watchId = navigator.geolocation.watchPosition(
           (pos) => {
@@ -817,9 +1397,16 @@
         );
       },
 
-      stopWatching() {
+      async stopWatching() {
         if (this.watchId !== null) {
-          navigator.geolocation.clearWatch(this.watchId);
+          const Geolocation = NativeBridge.getPlugin('Geolocation');
+          if (NativeBridge.isNative() && Geolocation && typeof this.watchId === 'string') {
+            try {
+              await Geolocation.clearWatch({ id: this.watchId });
+            } catch (e) {}
+          } else if ('geolocation' in navigator) {
+            navigator.geolocation.clearWatch(this.watchId);
+          }
           this.watchId = null;
         }
       }
@@ -894,6 +1481,7 @@
       userLat: null,
       userLng: null,
       userAccuracy: null,
+      userSpeed: null, // Velocidad en m/s (proporcionada por GPS)
       pinnedLat: null, // Punto elegido para aparcar (por defecto userLat)
       pinnedLng: null,
       activeSpot: null,
@@ -901,6 +1489,8 @@
       activeView: 'map', // 'map' | 'compass'
       nearCarTriggered: false,
       notifiedNearCar: false,
+      carArrivalDetected: false, // Banderola: El usuario estuvo a <=25m de la plaza
+      speedConsecutiveCount: 0, // Muestras de velocidad de vehículo (>20 km/h)
       walkingModeActive: false,
       toastTimer: null,
       releaseTimer: null,
@@ -923,9 +1513,7 @@
 
       setTheme(theme) {
         AppState.theme = theme;
-        try {
-          localStorage.setItem('micoche_theme', theme);
-        } catch (e) {}
+        StorageManager.setPref('micoche_theme', theme);
 
         const sunIcon = document.getElementById('theme-sun-icon');
         const moonIcon = document.getElementById('theme-moon-icon');
@@ -1023,10 +1611,11 @@
         });
       },
 
-      updateUserPosition(lat, lng, accuracy) {
+      updateUserPosition(lat, lng, accuracy, speed = null) {
         AppState.userLat = lat;
         AppState.userLng = lng;
         AppState.userAccuracy = accuracy;
+        AppState.userSpeed = (typeof speed === 'number' && !isNaN(speed) && speed >= 0) ? speed : null;
 
         // Crear o actualizar icono de posición del usuario
         if (!this.userMarker) {
@@ -1065,9 +1654,10 @@
 
         this.updateGPSPill(accuracy);
 
-        // Si estamos en Estado 2, actualizar telemetría en vivo
+        // Si estamos en Estado 2, actualizar telemetría en vivo y comprobar salida del coche
         if (AppState.currentMode === 2 && AppState.activeSpot) {
           this.refreshTelemetry();
+          this.checkVehicleDeparture(lat, lng);
         }
       },
 
@@ -1216,25 +1806,90 @@
             AppState.nearCarTriggered = true;
             if (AppState.activeView !== 'compass') {
               this.switchView('compass');
-              if ('vibrate' in navigator) navigator.vibrate([150, 75, 150]);
+              NativeBridge.hapticVibrate(150);
               this.showToast('🎯 ¡A menos de 30 m! Brújula táctica activada');
             }
           }
 
-          // Notificación web si el usuario minimizó o está en Google Maps
-          if (document.visibilityState === 'hidden' && 'Notification' in window && Notification.permission === 'granted' && !AppState.notifiedNearCar) {
+          // Notificación nativa / web si el usuario minimizó o está en Google Maps
+          if (document.visibilityState === 'hidden' && !AppState.notifiedNearCar) {
             AppState.notifiedNearCar = true;
-            try {
-              new Notification('MiCoche - ¡Vehículo cerca!', {
-                body: `Estás a solo ${dist} metros de tu coche. Toca para ver la brújula táctica.`,
-                icon: './icons/icon-192.png'
-              });
-            } catch(e) {}
+            NotificationService.notifyNearCar(dist);
           }
         } else if (dist > 45) {
           // Histéresis: si se aleja a más de 45m, se rearma el trigger automático
           AppState.nearCarTriggered = false;
           AppState.notifiedNearCar = false;
+        }
+      },
+
+      checkVehicleDeparture(lat, lng) {
+        if (!AppState.activeSpot) return;
+
+        const dist = GeoService.calculateDistance(
+          lat,
+          lng,
+          AppState.activeSpot.lat,
+          AppState.activeSpot.lng
+        );
+
+        // Paso 1: Identificar que el usuario ha llegado al coche (<= 25m)
+        if (dist <= 25) {
+          AppState.carArrivalDetected = true;
+          return;
+        }
+
+        // Paso 2: Si ya estuvo junto al coche y se está alejando
+        if (AppState.carArrivalDetected && dist > 35) {
+          // Evaluar velocidad en km/h: 1 m/s = 3.6 km/h.
+          // 5.5 m/s = ~20 km/h (velocidad típica de vehículo rodando)
+          const speed = AppState.userSpeed;
+          const isDrivingSpeed = (speed !== null && speed >= 5.5);
+
+          if (isDrivingSpeed) {
+            AppState.speedConsecutiveCount = (AppState.speedConsecutiveCount || 0) + 1;
+          } else {
+            AppState.speedConsecutiveCount = 0;
+          }
+
+          // Si supera 20 km/h en al menos 2 lecturas consecutivas de GPS mientras se aleja
+          if (AppState.speedConsecutiveCount >= 2 || dist > 200) {
+            this.releaseCurrentSpot(
+              '🚗 ¡Coche en marcha detectado! Plaza liberada y parquímetro cancelado.',
+              true // Cerrar app para no gastar batería en segundo plano
+            );
+          }
+        }
+      },
+
+      releaseCurrentSpot(toastMsg = 'Plaza liberada', autoExit = false) {
+        if (!AppState.activeSpot) return;
+
+        NativeBridge.hapticNotification('SUCCESS');
+        NotificationService.cancelMeterAlerts();
+
+        // Archivar plaza
+        StorageManager.archiveSpot(AppState.activeSpot);
+        if (AppState.activeSpot.photoId) {
+          StorageManager.deletePhoto(AppState.activeSpot.photoId);
+        }
+
+        StorageManager.clearActiveSpot();
+        AppState.activeSpot = null;
+        AppState.activePhotoUrl = null;
+        AppState.carArrivalDetected = false;
+        AppState.speedConsecutiveCount = 0;
+        this.setMode(1);
+
+        if (toastMsg) {
+          this.showToast(toastMsg);
+        }
+
+        // Cerrar la app tras un breve retraso para que el usuario perciba la confirmación
+        if (autoExit) {
+          setTimeout(() => {
+            NativeBridge.exitApp();
+          }, 1800);
         }
       },
 
@@ -1374,7 +2029,8 @@
 
     // --- === INICIALIZACIÓN Y CONTROLADORES DE EVENTOS === ---
     document.addEventListener('DOMContentLoaded', async () => {
-      // 1. Inicializar Tema, Mapa e IndexedDB
+      // 1. Inicializar Preferencias Nativas, Tema, Mapa e IndexedDB
+      await StorageManager.initPreferences();
       UIManager.initTheme();
       UIManager.initMap();
       await StorageManager.initDB();
@@ -1389,10 +2045,19 @@
         UIManager.setMode(1);
       }
 
+      // 2b. Inicializar Auto-Bluetooth y App Shortcuts
+      await BluetoothService.init();
+      await ShortcutService.init();
+
       // 3. Iniciar GPS en tiempo real
       GeoService.startWatching(
         (pos) => {
-          UIManager.updateUserPosition(pos.coords.latitude, pos.coords.longitude, pos.coords.accuracy);
+          UIManager.updateUserPosition(
+            pos.coords.latitude,
+            pos.coords.longitude,
+            pos.coords.accuracy,
+            pos.coords.speed
+          );
         },
         (err) => {
           console.warn('[GPS Error]', err.message);
@@ -1435,9 +2100,11 @@
         const lng = AppState.pinnedLng || AppState.userLng;
 
         if (!lat || !lng) {
-          alert('Esperando señal de ubicación. Por favor, asegúrate de activar el GPS.');
+          UIManager.showToast('⚠️ Esperando señal GPS. Activa la ubicación o toca el mapa.');
           return;
         }
+
+        NativeBridge.hapticImpact('MEDIUM');
 
         const newSpot = {
           lat,
@@ -1468,6 +2135,7 @@
 
       // Conmutador Modo Diurno / Nocturno
       document.getElementById('theme-toggle-btn').addEventListener('click', () => {
+        NativeBridge.hapticImpact('LIGHT');
         const nextTheme = AppState.theme === 'light' ? 'dark' : 'light';
         UIManager.setTheme(nextTheme);
         UIManager.showToast(nextTheme === 'light' ? '☀️ Modo Diurno activado' : '🌙 Modo Nocturno activado');
@@ -1477,14 +2145,9 @@
       document.getElementById('btn-walk').addEventListener('click', () => {
         if (!AppState.activeSpot) return;
         AppState.walkingModeActive = true;
-
-        // Solicitar permiso de notificación para avisar cuando esté a menos de 30m si la app está minimizada
-        if ('Notification' in window && Notification.permission === 'default') {
-          try { Notification.requestPermission(); } catch (e) {}
-        }
-
-        const url = `https://www.google.com/maps/dir/?api=1&destination=${AppState.activeSpot.lat},${AppState.activeSpot.lng}&travelmode=walking`;
-        window.open(url, '_blank');
+        NativeBridge.hapticImpact('LIGHT');
+        NotificationService.requestPermission();
+        NativeBridge.openNavigation(AppState.activeSpot.lat, AppState.activeSpot.lng, 'walking');
       });
 
       // Retorno desde Google Maps u otra app: comprobación instantánea de cercanía (<30m)
@@ -1499,13 +2162,22 @@
           if (dist <= 30) {
             UIManager.switchView('compass');
             UIManager.showToast(`🎯 ¡Estás a solo ${dist} m! Brújula táctica activada`);
-            if ('vibrate' in navigator) navigator.vibrate([150, 75, 150]);
+            NativeBridge.hapticVibrate(150);
           }
         }
       };
 
-      document.addEventListener('visibilitychange', () => {
+      document.addEventListener('visibilitychange', async () => {
         if (document.visibilityState === 'visible') {
+          if (NativeBridge.isNative()) {
+            await StorageManager.initPreferences();
+            const latestSpot = StorageManager.getActiveSpot();
+            if (latestSpot && (!AppState.activeSpot || latestSpot.timestamp !== AppState.activeSpot.timestamp)) {
+              AppState.activeSpot = latestSpot;
+              UIManager.setMode(2);
+              UIManager.showToast('🚗 Ubicación actualizada desde segundo plano');
+            }
+          }
           checkNearCarOnResume();
         }
       });
@@ -1514,8 +2186,8 @@
       // Navegación Externa: En Coche
       document.getElementById('btn-drive').addEventListener('click', () => {
         if (!AppState.activeSpot) return;
-        const url = `https://www.google.com/maps/dir/?api=1&destination=${AppState.activeSpot.lat},${AppState.activeSpot.lng}&travelmode=driving`;
-        window.open(url, '_blank');
+        NativeBridge.hapticImpact('LIGHT');
+        NativeBridge.openNavigation(AppState.activeSpot.lat, AppState.activeSpot.lng, 'driving');
       });
 
       // Compartir Ubicación (Web Share API)
@@ -1548,6 +2220,7 @@
       releaseBtn.addEventListener('click', () => {
         if (!AppState.releaseTimer) {
           // Primer toque: Solicitar confirmación
+          NativeBridge.hapticNotification('WARNING');
           releaseLabel.textContent = '¿Confirmar y borrar?';
           releaseBtn.classList.add('bg-red-600', 'text-white');
           AppState.releaseTimer = setTimeout(() => {
@@ -1561,19 +2234,7 @@
           AppState.releaseTimer = null;
           releaseLabel.textContent = 'Ya estoy en mi coche';
           releaseBtn.classList.remove('bg-red-600', 'text-white');
-
-          // Archivar en historial de las 3 últimas
-          if (AppState.activeSpot) {
-            StorageManager.archiveSpot(AppState.activeSpot);
-            if (AppState.activeSpot.photoId) {
-              StorageManager.deletePhoto(AppState.activeSpot.photoId);
-            }
-          }
-
-          StorageManager.clearActiveSpot();
-          AppState.activeSpot = null;
-          AppState.activePhotoUrl = null;
-          UIManager.setMode(1);
+          UIManager.releaseCurrentSpot('✅ Has recuperado tu coche. Plaza liberada.');
         }
       });
 
@@ -1601,6 +2262,7 @@
         btn.addEventListener('click', (e) => {
           const floor = e.target.dataset.floor;
           if (AppState.activeSpot) {
+            NativeBridge.hapticImpact('LIGHT');
             AppState.activeSpot.floor = floor;
             StorageManager.setActiveSpot(AppState.activeSpot);
             UIManager.refreshCarDetailsUI();
@@ -1620,26 +2282,60 @@
       document.getElementById('input-spot').addEventListener('change', saveInputs);
       document.getElementById('input-note').addEventListener('change', saveInputs);
 
-      // Captura y compresión de fotografía del ticket o pilar
+      // Helper compartido para guardar y mostrar foto de ticket/columna
+      const saveAndShowPhoto = async (dataUrl) => {
+        if (!dataUrl || !AppState.activeSpot) return;
+        const photoId = AppState.activeSpot.photoId || `photo_${Date.now()}`;
+        AppState.activeSpot.photoId = photoId;
+        await StorageManager.savePhoto(photoId, dataUrl);
+        StorageManager.setActiveSpot(AppState.activeSpot);
+        AppState.activePhotoUrl = dataUrl;
+
+        document.getElementById('photo-placeholder-icon').classList.add('hidden');
+        const thumb = document.getElementById('photo-thumb-img');
+        thumb.src = dataUrl;
+        thumb.classList.remove('hidden');
+        NativeBridge.hapticNotification('SUCCESS');
+      };
+
+      // Cámara nativa instantánea con Capacitor (@capacitor/camera)
+      document.getElementById('camera-capture-label').addEventListener('click', async (e) => {
+        const Camera = NativeBridge.getPlugin('Camera');
+        if (!NativeBridge.isNative() || !Camera || !AppState.activeSpot) return;
+
+        e.preventDefault();
+        try {
+          const photo = await Camera.getPhoto({
+            quality: 75,
+            allowEditing: false,
+            resultType: 'dataUrl',
+            source: 'PROMPT',
+            width: 800,
+            promptLabelHeader: 'Foto de Ticket o Columna',
+            promptLabelPhoto: 'Elegir de Galería',
+            promptLabelPicture: 'Hacer Foto'
+          });
+          if (photo && photo.dataUrl) {
+            await saveAndShowPhoto(photo.dataUrl);
+          }
+        } catch (err) {
+          // Cancelación por el usuario o permiso denegado
+          if (err && err.message && !err.message.toLowerCase().includes('cancel')) {
+            UIManager.showToast('⚠️ No se pudo abrir la cámara');
+          }
+        }
+      });
+
+      // Fallback Web: Captura y compresión de fotografía del ticket o pilar
       document.getElementById('camera-input').addEventListener('change', async (e) => {
         const file = e.target.files[0];
         if (!file || !AppState.activeSpot) return;
 
         try {
           const compressedDataUrl = await ImageService.compressImage(file, 800, 0.7);
-          const photoId = AppState.activeSpot.photoId || `photo_${Date.now()}`;
-          AppState.activeSpot.photoId = photoId;
-          await StorageManager.savePhoto(photoId, compressedDataUrl);
-          StorageManager.setActiveSpot(AppState.activeSpot);
-          AppState.activePhotoUrl = compressedDataUrl;
-
-          // Actualizar miniatura
-          document.getElementById('photo-placeholder-icon').classList.add('hidden');
-          const thumb = document.getElementById('photo-thumb-img');
-          thumb.src = compressedDataUrl;
-          thumb.classList.remove('hidden');
+          await saveAndShowPhoto(compressedDataUrl);
         } catch (err) {
-          alert('No se pudo procesar la imagen.');
+          UIManager.showToast('⚠️ No se pudo procesar la imagen.');
         }
       });
 
@@ -1666,10 +2362,13 @@
           const addMin = parseInt(e.target.dataset.addMin, 10);
           if (AppState.activeSpot) {
             const durationMs = addMin * 60 * 1000;
+            const endTimestamp = Date.now() + durationMs;
             AppState.activeSpot.meterDurationMs = durationMs;
-            AppState.activeSpot.meterEndTimestamp = Date.now() + durationMs;
+            AppState.activeSpot.meterEndTimestamp = endTimestamp;
             StorageManager.setActiveSpot(AppState.activeSpot);
             UIManager.updateMeterUI();
+            NotificationService.scheduleMeterAlerts(endTimestamp);
+            NativeBridge.hapticImpact('LIGHT');
             meterModal.classList.add('hidden');
           }
         });
@@ -1693,6 +2392,8 @@
         AppState.activeSpot.meterEndTimestamp = targetDate.getTime();
         StorageManager.setActiveSpot(AppState.activeSpot);
         UIManager.updateMeterUI();
+        NotificationService.scheduleMeterAlerts(targetDate.getTime());
+        NativeBridge.hapticImpact('LIGHT');
         meterModal.classList.add('hidden');
       });
 
@@ -1703,6 +2404,8 @@
           AppState.activeSpot.meterDurationMs = null;
           StorageManager.setActiveSpot(AppState.activeSpot);
           UIManager.updateMeterUI();
+          NotificationService.cancelMeterAlerts();
+          NativeBridge.hapticImpact('LIGHT');
           meterModal.classList.add('hidden');
         }
       });
@@ -1752,13 +2455,353 @@
       });
       document.getElementById('close-history-modal').addEventListener('click', () => historyModal.classList.add('hidden'));
 
-      // Modal Información y Desarrollador
-      const infoModal = document.getElementById('modal-info');
-      document.getElementById('info-btn').addEventListener('click', () => infoModal.classList.remove('hidden'));
-      document.getElementById('close-info-modal').addEventListener('click', () => infoModal.classList.add('hidden'));
+      // Modal Información, Actualizaciones y Desarrollador
+      const UpdateService = {
+        CURRENT_VERSION: '1.1.0',
+        GITHUB_REPO: 'fexpositog-lab/Micoche',
+        LAST_CHECK_KEY: 'micoche_last_update_check',
+        latestRelease: null,
+        apkAssetUrl: null,
+        isDownloading: false,
 
-      // 6. Registro de Service Worker para PWA Offline
-      if ('serviceWorker' in navigator) {
+        init() {
+          this.renderPlatformMode();
+          this.updateLastCheckedLabel();
+        },
+
+        renderPlatformMode() {
+          const webApkAction = document.getElementById('web-apk-action');
+          const nativeUpdateAction = document.getElementById('native-update-action');
+          const descEl = document.getElementById('app-info-desc');
+          const featuresList = document.getElementById('tactical-features-list');
+
+          if (!NativeBridge.isNative()) {
+            if (webApkAction) webApkAction.classList.remove('hidden');
+            if (nativeUpdateAction) nativeUpdateAction.classList.add('hidden');
+          } else {
+            if (webApkAction) webApkAction.classList.add('hidden');
+            if (descEl) {
+              descEl.textContent = 'App Android táctica y autónoma diseñada para estacionar y recuperar tu vehículo automáticamente sin fricción, incluso en condiciones de baja cobertura y parkings subterráneos.';
+            }
+            if (featuresList) {
+              const nativeFeatures = [
+                'Auto-aparcamiento Bluetooth en segundo plano al apagar el coche.',
+                'Notificaciones nativas inteligentes para parquímetro y avisos.',
+                'Radar Brújula con vibración háptica nativa.',
+                'Cámara nativa de alta precisión para plaza y ticket.',
+                'Geocodificación inversa OpenStreetMap y caché de mapas offline.',
+                'Parquímetro con semáforo y visor de ticket con linterna.',
+                'Almacenamiento blindado nativo y pantalla siempre activa (WakeLock).'
+              ];
+              featuresList.innerHTML = nativeFeatures.map((f) => `<li>${f}</li>`).join('');
+            }
+          }
+        },
+
+        compareVersions(remote, local) {
+          const r = String(remote).replace(/^v/i, '').split('.').map((n) => parseInt(n, 10) || 0);
+          const l = String(local).replace(/^v/i, '').split('.').map((n) => parseInt(n, 10) || 0);
+          const len = Math.max(r.length, l.length);
+          for (let i = 0; i < len; i++) {
+            const rv = r[i] || 0;
+            const lv = l[i] || 0;
+            if (rv > lv) return 1;
+            if (rv < lv) return -1;
+          }
+          return 0;
+        },
+
+        updateLastCheckedLabel() {
+          const el = document.getElementById('update-last-checked');
+          if (!el) return;
+          const ts = localStorage.getItem(this.LAST_CHECK_KEY);
+          if (!ts) {
+            el.textContent = 'Toca para comprobar en GitHub';
+            return;
+          }
+          const diffMin = Math.floor((Date.now() - parseInt(ts, 10)) / 60000);
+          if (diffMin < 1) {
+            el.textContent = 'Última comprobación: hace unos segundos';
+          } else if (diffMin === 1) {
+            el.textContent = 'Última comprobación: hace 1 minuto';
+          } else if (diffMin < 60) {
+            el.textContent = `Última comprobación: hace ${diffMin} minutos`;
+          } else {
+            const diffHours = Math.floor(diffMin / 60);
+            el.textContent = `Última comprobación: hace ${diffHours} h`;
+          }
+        },
+
+        parseChangelogBody(body) {
+          if (!body || !body.trim()) return [];
+          const lines = body.split('\n').map((l) => l.trim()).filter(Boolean);
+          const items = [];
+          for (const line of lines) {
+            if (line.startsWith('#')) continue;
+            const clean = line.replace(/^[-*•]\s*/, '').replace(/\*\*/g, '');
+            if (!clean) continue;
+            const colonIdx = clean.indexOf(':');
+            if (colonIdx > 0 && colonIdx < 50) {
+              items.push({
+                title: clean.slice(0, colonIdx + 1),
+                desc: clean.slice(colonIdx + 1).trim()
+              });
+            } else {
+              items.push({ title: '', desc: clean });
+            }
+          }
+          return items;
+        },
+
+        renderChangelog(versionTag, body) {
+          const titleEl = document.getElementById('changelog-version-title');
+          const listEl = document.getElementById('changelog-list');
+          if (!titleEl || !listEl) return;
+
+          const cleanVer = String(versionTag).replace(/^v/i, '');
+          titleEl.textContent = `MiCoche v${cleanVer}`;
+          const items = this.parseChangelogBody(body);
+          if (items.length === 0) return;
+
+          listEl.innerHTML = '';
+          items.forEach((item) => {
+            const li = document.createElement('li');
+            li.className = 'flex flex-col gap-0.5';
+            if (item.title) {
+              const tSpan = document.createElement('span');
+              tSpan.className = 'font-bold text-slate-100';
+              tSpan.textContent = item.title;
+              li.appendChild(tSpan);
+            }
+            if (item.desc) {
+              const dSpan = document.createElement('span');
+              dSpan.className = 'text-slate-400';
+              dSpan.textContent = item.desc;
+              li.appendChild(dSpan);
+            }
+            listEl.appendChild(li);
+          });
+        },
+
+        async checkForUpdates(manual = false) {
+          const refreshIcon = document.getElementById('update-refresh-icon');
+          const statusTitle = document.getElementById('update-status-title');
+          const statusDot = document.getElementById('update-status-dot');
+          const nativeAction = document.getElementById('native-update-action');
+          const downloadLabel = document.getElementById('btn-download-update-label');
+          const webBtn = document.getElementById('btn-web-download-apk');
+
+          if (refreshIcon) refreshIcon.classList.add('animate-spin');
+          if (statusTitle) statusTitle.textContent = 'Buscando actualizaciones...';
+
+          try {
+            const res = await fetch(`https://api.github.com/repos/${this.GITHUB_REPO}/releases/latest`, {
+              headers: { 'Accept': 'application/vnd.github.v3+json' },
+              cache: 'no-store'
+            });
+
+            if (res.status === 404) {
+              localStorage.setItem(this.LAST_CHECK_KEY, String(Date.now()));
+              this.updateLastCheckedLabel();
+              if (statusTitle) statusTitle.textContent = 'Estás en la última versión';
+              if (statusDot) statusDot.className = 'w-2 h-2 rounded-full bg-emerald-400 shrink-0';
+              if (nativeAction) nativeAction.classList.add('hidden');
+              if (manual) UIManager.showToast('Sin nuevas versiones publicadas aún.', 'info');
+              return;
+            }
+
+            if (!res.ok) throw new Error(`HTTP ${res.status}`);
+
+            const release = await res.json();
+            this.latestRelease = release;
+            localStorage.setItem(this.LAST_CHECK_KEY, String(Date.now()));
+            this.updateLastCheckedLabel();
+
+            const remoteVer = (release.tag_name || '').replace(/^v/i, '');
+            const apkAsset = Array.isArray(release.assets)
+              ? release.assets.find((a) => a.name && a.name.toLowerCase().endsWith('.apk'))
+              : null;
+
+            this.apkAssetUrl = apkAsset ? apkAsset.browser_download_url : null;
+            if (webBtn && this.apkAssetUrl) {
+              webBtn.href = this.apkAssetUrl;
+            }
+
+            const hasUpdate = remoteVer && this.compareVersions(remoteVer, this.CURRENT_VERSION) > 0;
+
+            if (hasUpdate) {
+              if (statusTitle) statusTitle.textContent = `Nueva versión v${remoteVer} disponible`;
+              if (statusDot) statusDot.className = 'w-2.5 h-2.5 rounded-full bg-amber-400 animate-pulse shrink-0';
+              if (release.body) this.renderChangelog(remoteVer, release.body);
+
+              if (NativeBridge.isNative() && nativeAction) {
+                nativeAction.classList.remove('hidden');
+                nativeAction.classList.add('flex');
+                if (downloadLabel) downloadLabel.textContent = `Descargar y actualizar (v${remoteVer})`;
+              }
+              if (manual) UIManager.showToast(`¡Nueva versión v${remoteVer} disponible!`, 'success');
+            } else {
+              if (statusTitle) statusTitle.textContent = 'Estás en la última versión';
+              if (statusDot) statusDot.className = 'w-2 h-2 rounded-full bg-emerald-400 shrink-0';
+              if (nativeAction) nativeAction.classList.add('hidden');
+              if (release.body) this.renderChangelog(remoteVer || this.CURRENT_VERSION, release.body);
+              if (manual) UIManager.showToast('Tu aplicación está actualizada.', 'success');
+            }
+          } catch (err) {
+            console.warn('[UpdateService]', err);
+            if (statusTitle) statusTitle.textContent = 'No se pudo comprobar';
+            if (statusDot) statusDot.className = 'w-2 h-2 rounded-full bg-red-500 shrink-0';
+            if (manual) UIManager.showToast('Sin conexión o error al consultar GitHub.', 'error');
+          } finally {
+            if (refreshIcon) refreshIcon.classList.remove('animate-spin');
+          }
+        },
+
+        arrayBufferToBase64(buffer) {
+          const bytes = new Uint8Array(buffer);
+          const chunkSize = 0x8000;
+          let binary = '';
+          for (let i = 0; i < bytes.length; i += chunkSize) {
+            binary += String.fromCharCode.apply(null, bytes.subarray(i, i + chunkSize));
+          }
+          return btoa(binary);
+        },
+
+        async downloadAndInstall() {
+          if (this.isDownloading) return;
+          if (!this.apkAssetUrl) {
+            window.open(`https://github.com/${this.GITHUB_REPO}/releases/latest`, '_blank');
+            return;
+          }
+
+          const Filesystem = NativeBridge.getPlugin('Filesystem');
+          const FileOpener = NativeBridge.getPlugin('FileOpener');
+          if (!Filesystem || !FileOpener) {
+            window.open(this.apkAssetUrl, '_blank');
+            return;
+          }
+
+          this.isDownloading = true;
+          const btn = document.getElementById('btn-download-update');
+          const progressWrap = document.getElementById('update-progress-wrap');
+          const progressBar = document.getElementById('update-progress-bar');
+          const progressText = document.getElementById('update-progress-text');
+
+          if (btn) btn.disabled = true;
+          if (progressWrap) {
+            progressWrap.classList.remove('hidden');
+            progressWrap.classList.add('flex');
+          }
+
+          try {
+            const response = await fetch(this.apkAssetUrl);
+            if (!response.ok) throw new Error(`Error descarga HTTP ${response.status}`);
+
+            const contentLength = parseInt(response.headers.get('content-length') || '0', 10);
+            let buffer;
+
+            if (response.body && contentLength > 0) {
+              const reader = response.body.getReader();
+              const chunks = [];
+              let received = 0;
+              while (true) {
+                const { done, value } = await reader.read();
+                if (done) break;
+                chunks.push(value);
+                received += value.length;
+                const pct = Math.min(100, Math.round((received / contentLength) * 100));
+                if (progressBar) progressBar.style.width = `${pct}%`;
+                if (progressText) progressText.textContent = `Descargando APK... ${pct}%`;
+              }
+              const merged = new Uint8Array(received);
+              let offset = 0;
+              for (const chunk of chunks) {
+                merged.set(chunk, offset);
+                offset += chunk.length;
+              }
+              buffer = merged.buffer;
+            } else {
+              if (progressBar) progressBar.style.width = '60%';
+              if (progressText) progressText.textContent = 'Descargando paquete APK...';
+              buffer = await response.arrayBuffer();
+              if (progressBar) progressBar.style.width = '100%';
+            }
+
+            if (progressText) progressText.textContent = 'Guardando en Descargas...';
+            const base64Data = this.arrayBufferToBase64(buffer);
+            const verTag = (this.latestRelease && this.latestRelease.tag_name) ? this.latestRelease.tag_name.replace(/^v/i, '') : 'update';
+            const fileName = `MiCoche-v${verTag}.apk`;
+
+            let savedUri = null;
+            try {
+              // Intentar guardar en carpeta pública Download
+              await Filesystem.writeFile({
+                path: `Download/${fileName}`,
+                data: base64Data,
+                directory: 'EXTERNAL_STORAGE',
+                recursive: true
+              });
+              const uriRes = await Filesystem.getUri({
+                path: `Download/${fileName}`,
+                directory: 'EXTERNAL_STORAGE'
+              });
+              savedUri = uriRes.uri;
+            } catch (extErr) {
+              // Fallback seguro a caché privada de la app para FileProvider
+              await Filesystem.writeFile({
+                path: fileName,
+                data: base64Data,
+                directory: 'CACHE'
+              });
+              const uriRes = await Filesystem.getUri({
+                path: fileName,
+                directory: 'CACHE'
+              });
+              savedUri = uriRes.uri;
+            }
+
+            if (progressText) progressText.textContent = 'Iniciando instalador de Android...';
+            await FileOpener.open({
+              filePath: savedUri,
+              contentType: 'application/vnd.android.package-archive'
+            });
+          } catch (err) {
+            console.error('[UpdateService Install]', err);
+            UIManager.showToast('Error al descargar o abrir el instalador.', 'error');
+            if (progressText) progressText.textContent = 'Error en la descarga. Inténtalo de nuevo.';
+          } finally {
+            this.isDownloading = false;
+            if (btn) btn.disabled = false;
+          }
+        }
+      };
+
+      UpdateService.init();
+
+      const infoModal = document.getElementById('modal-info');
+      document.getElementById('info-btn').addEventListener('click', () => {
+        infoModal.classList.remove('hidden');
+        UpdateService.renderPlatformMode();
+        UpdateService.checkForUpdates(false);
+      });
+      document.getElementById('close-info-modal').addEventListener('click', () => infoModal.classList.add('hidden'));
+      document.getElementById('btn-check-updates').addEventListener('click', () => {
+        NativeBridge.hapticImpact('LIGHT');
+        UpdateService.checkForUpdates(true);
+      });
+      document.getElementById('btn-download-update').addEventListener('click', () => {
+        NativeBridge.hapticImpact('MEDIUM');
+        UpdateService.downloadAndInstall();
+      });
+
+      // Modal Auto-Aparcamiento Bluetooth
+      const btModal = document.getElementById('modal-bluetooth');
+      document.getElementById('btn-bluetooth-config').addEventListener('click', () => BluetoothService.openModal());
+      document.getElementById('close-bt-modal').addEventListener('click', () => btModal.classList.add('hidden'));
+      document.getElementById('btn-bt-disable').addEventListener('click', () => BluetoothService.disable());
+
+      // 6. Registro de Service Worker para PWA Offline (omitir dentro de Capacitor nativo)
+      if ('serviceWorker' in navigator && !NativeBridge.isNative()) {
         navigator.serviceWorker.register('./sw.js')
           .then(() => console.log('[SW] Registrado con éxito'))
           .catch((err) => console.warn('[SW Error]', err));

@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <shortcut
+        android:shortcutId="park_now"
+        android:enabled="true"
+        android:icon="@android:drawable/ic_menu_mylocation"
+        android:shortcutShortLabel="@string/shortcut_park_short"
+        android:shortcutLongLabel="@string/shortcut_park_long">
+        <intent
+            android:action="com.micoche.app.ACTION_PARK_NOW"
+            android:targetPackage="com.micoche.app"
+            android:targetClass="com.micoche.app.MainActivity" />
+    </shortcut>
+    <shortcut
+        android:shortcutId="navigate_car"
+        android:enabled="true"
+        android:icon="@android:drawable/ic_menu_directions"
+        android:shortcutShortLabel="@string/shortcut_nav_short"
+        android:shortcutLongLabel="@string/shortcut_nav_long">
+        <intent
+            android:action="com.micoche.app.ACTION_NAVIGATE_CAR"
+            android:targetPackage="com.micoche.app"
+            android:targetClass="com.micoche.app.MainActivity" />
+    </shortcut>
+</shortcuts>
