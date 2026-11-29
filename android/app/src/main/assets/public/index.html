@@ -540,7 +540,7 @@
           <img src="./icons/icon-192.png" alt="MiCoche" width="28" height="28" class="w-7 h-7 rounded-lg shadow-sm" />
           <div>
             <h3 id="info-modal-title" class="text-base font-bold text-slate-100 leading-tight">MiCoche · Actualizaciones</h3>
-            <span id="app-installed-badge" class="text-[11px] font-medium text-slate-400">Versión instalada v1.1.0</span>
+            <span id="app-installed-badge" class="text-[11px] font-medium text-slate-400">Versión instalada v1.2.0</span>
           </div>
         </div>
         <button id="close-info-modal" type="button" aria-label="Cerrar información" class="text-slate-400 hover:text-white p-2 rounded-xl transition-colors">
@@ -587,7 +587,7 @@
 
         <!-- Botón Web (PWA): Descargar App Android (APK) -->
         <div id="web-apk-action" class="hidden pt-1">
-          <a id="btn-web-download-apk" href="https://github.com/fexpositog-lab/Micoche/releases/latest" target="_blank" rel="noopener noreferrer" class="w-full min-h-[56px] px-4 py-3 rounded-2xl bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-400 hover:to-teal-400 text-white font-bold text-sm flex items-center justify-center gap-2.5 shadow-lg shadow-emerald-500/25 active:scale-[0.98] transition-all">
+          <a id="btn-web-download-apk" href="https://github.com/fexpositog-lab/Micoche/releases/latest/download/MiCoche.apk" download="MiCoche.apk" class="w-full min-h-[56px] px-4 py-3 rounded-2xl bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-400 hover:to-teal-400 text-white font-bold text-sm flex items-center justify-center gap-2.5 shadow-lg shadow-emerald-500/25 active:scale-[0.98] transition-all">
             <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
             </svg>
@@ -600,7 +600,7 @@
       <div class="p-4 rounded-2xl bg-slate-950 border border-white/5 flex flex-col gap-2.5">
         <span class="text-[10px] font-bold uppercase tracking-wider text-emerald-400">Novedades</span>
         <div>
-          <h4 id="changelog-version-title" class="text-base font-bold text-slate-100">MiCoche v1.1.0</h4>
+          <h4 id="changelog-version-title" class="text-base font-bold text-slate-100">MiCoche v1.2.0</h4>
           <p id="changelog-subtitle" class="text-xs text-slate-400 mt-0.5">Mejoras y características destacadas de esta versión</p>
         </div>
         <div class="border-t border-white/5 pt-2.5">
@@ -651,7 +651,7 @@
         </div>
       </div>
 
-      <p id="info-footer-version" class="text-[11px] text-slate-400 text-center pb-1">MiCoche 1.1.0</p>
+      <p id="info-footer-version" class="text-[11px] text-slate-400 text-center pb-1">MiCoche 1.2.0</p>
     </div>
   </div>
 
@@ -849,7 +849,23 @@
         } catch (e) {}
       },
 
+      initListeners() {
+        const LocalNotifications = NativeBridge.getPlugin('LocalNotifications');
+        if (!NativeBridge.isNative() || !LocalNotifications || typeof LocalNotifications.addListener !== 'function') return;
+        try {
+          LocalNotifications.addListener('localNotificationActionPerformed', (action) => {
+            const notifId = action?.notification?.id;
+            if (notifId === this.NEAR_CAR_ID && AppState.currentMode === 2) {
+              UIManager.switchView('compass');
+              NativeBridge.hapticVibrate(150);
+              UIManager.showToast('🎯 Brújula táctica activada');
+            }
+          });
+        } catch (e) {}
+      },
+
       async notifyNearCar(dist) {
+        NativeBridge.hapticVibrate([200, 100, 200]);
         const LocalNotifications = NativeBridge.getPlugin('LocalNotifications');
         if (NativeBridge.isNative() && LocalNotifications) {
           try {
@@ -858,9 +874,9 @@
             await LocalNotifications.schedule({
               notifications: [{
                 id: this.NEAR_CAR_ID,
-                title: 'MiCoche - ¡Vehículo cerca!',
-                body: `Estás a solo ${dist} metros de tu coche. Toca para ver la brújula táctica.`,
-                schedule: { at: new Date(Date.now() + 500) }
+                title: 'MiCoche - ¡Estás a menos de 30 metros!',
+                body: `Tu coche está a ${dist} m. Toca aquí para abrir la brújula táctica.`,
+                schedule: { at: new Date(Date.now() + 100) }
               }]
             });
             return;
@@ -868,10 +884,14 @@
         }
         if ('Notification' in window && Notification.permission === 'granted') {
           try {
-            new Notification('MiCoche - ¡Vehículo cerca!', {
-              body: `Estás a solo ${dist} metros de tu coche. Toca para ver la brújula táctica.`,
+            const n = new Notification('MiCoche - ¡Estás a menos de 30 metros!', {
+              body: `Tu coche está a ${dist} m. Toca aquí para abrir la brújula táctica.`,
               icon: './icons/icon-192.png'
             });
+            n.onclick = () => {
+              window.focus();
+              if (AppState.currentMode === 2) UIManager.switchView('compass');
+            };
           } catch (e) {}
         }
       }
@@ -1412,35 +1432,44 @@
       }
     };
 
-    // 5. CompassService: Brújula Táctica y Feedback Háptico
+    // 5. CompassService: Brújula Táctica y Feedback Háptico (Auto-activación)
     const CompassService = {
       heading: null,
       listenerActive: false,
+      hasAbsolute: false,
       onHeadingChange: null,
 
       init(callback) {
         this.onHeadingChange = callback;
+        const iosBtn = document.getElementById('ios-sensor-btn');
 
-        // Soporte para iOS Safari (requiere permiso explícito)
+        // Soporte para iOS Safari (auto-solicitud en el primer toque sin obligar a pulsar botón)
         if (typeof DeviceOrientationEvent !== 'undefined' && typeof DeviceOrientationEvent.requestPermission === 'function') {
-          const iosBtn = document.getElementById('ios-sensor-btn');
-          if (iosBtn) {
-            iosBtn.classList.remove('hidden');
-            iosBtn.onclick = async () => {
-              try {
-                const response = await DeviceOrientationEvent.requestPermission();
-                if (response === 'granted') {
-                  iosBtn.classList.add('hidden');
-                  this.attachListener();
-                } else {
-                  alert('Permiso de orientación denegado.');
-                }
-              } catch (e) {
-                console.warn(e);
+          const requestIOSPermission = async () => {
+            try {
+              const response = await DeviceOrientationEvent.requestPermission();
+              if (response === 'granted') {
+                localStorage.setItem('micoche_compass_granted', '1');
+                if (iosBtn) iosBtn.classList.add('hidden');
+                this.attachListener();
+              } else if (iosBtn) {
+                iosBtn.classList.remove('hidden');
               }
-            };
+            } catch (e) {
+              if (iosBtn) iosBtn.classList.remove('hidden');
+            }
+          };
+
+          // Intentar activar en el primer gesto del usuario en la app
+          document.addEventListener('touchend', requestIOSPermission, { once: true, passive: true });
+          document.addEventListener('click', requestIOSPermission, { once: true });
+
+          if (iosBtn) {
+            iosBtn.onclick = requestIOSPermission;
           }
         } else {
+          // Android (APK y Chrome) y navegadores sin requestPermission: activación 100% automática
+          if (iosBtn) iosBtn.classList.add('hidden');
           this.attachListener();
         }
       },
@@ -1448,27 +1477,29 @@
       attachListener() {
         if (this.listenerActive) return;
 
-        const handleOrientation = (e) => {
+        const handleOrientation = (e, isAbsoluteEvent = false) => {
+          if (isAbsoluteEvent) this.hasAbsolute = true;
+          // Si ya recibimos eventos absolutos, ignorar los relativos para evitar saltos
+          if (!isAbsoluteEvent && this.hasAbsolute && e.absolute !== true && !e.webkitCompassHeading) return;
+
           let compassHeading = null;
-          if (e.webkitCompassHeading) {
-            // iOS da la orientación absoluta directa
+          if (typeof e.webkitCompassHeading === 'number') {
             compassHeading = e.webkitCompassHeading;
-          } else if (e.alpha !== null) {
-            // Android: e.alpha suele ser relativo a la posición inicial si no es absoluto
+          } else if (e.alpha !== null && typeof e.alpha === 'number') {
             compassHeading = 360 - e.alpha;
           }
 
-          if (compassHeading !== null) {
+          if (compassHeading !== null && !Number.isNaN(compassHeading)) {
             this.heading = (compassHeading + 360) % 360;
             if (this.onHeadingChange) this.onHeadingChange(this.heading);
           }
         };
 
-        // Preferir deviceorientationabsolute si está disponible en Android
         if ('ondeviceorientationabsolute' in window) {
-          window.addEventListener('deviceorientationabsolute', handleOrientation, true);
-        } else if ('ondeviceorientation' in window) {
-          window.addEventListener('deviceorientation', handleOrientation, true);
+          window.addEventListener('deviceorientationabsolute', (e) => handleOrientation(e, true), true);
+        }
+        if ('ondeviceorientation' in window) {
+          window.addEventListener('deviceorientation', (e) => handleOrientation(e, false), true);
         }
         this.listenerActive = true;
       }
@@ -2045,7 +2076,8 @@
         UIManager.setMode(1);
       }
 
-      // 2b. Inicializar Auto-Bluetooth y App Shortcuts
+      // 2b. Inicializar Auto-Bluetooth, Notificaciones y App Shortcuts
+      NotificationService.initListeners();
       await BluetoothService.init();
       await ShortcutService.init();
 
@@ -2457,7 +2489,7 @@
 
       // Modal Información, Actualizaciones y Desarrollador
       const UpdateService = {
-        CURRENT_VERSION: '1.1.0',
+        CURRENT_VERSION: '1.2.0',
         GITHUB_REPO: 'fexpositog-lab/Micoche',
         LAST_CHECK_KEY: 'micoche_last_update_check',
         latestRelease: null,

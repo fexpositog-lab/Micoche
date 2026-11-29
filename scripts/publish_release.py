@@ -90,7 +90,7 @@ def create_release(tag, title, body, apk_path=None):
 
     if apk_path and os.path.exists(apk_path):
         upload_url = release.get("upload_url")
-        asset_name = f"MiCoche-{tag}.apk"
+        asset_name = "MiCoche.apk"
         upload_asset(upload_url, token, apk_path, asset_name)
         print(f"APK {asset_name} subida con éxito a la Release.")
 
