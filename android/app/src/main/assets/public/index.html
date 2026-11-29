@@ -2702,14 +2702,16 @@
         async downloadAndInstall() {
           if (this.isDownloading) return;
           if (!this.apkAssetUrl) {
-            window.open(`https://github.com/${this.GITHUB_REPO}/releases/latest`, '_blank');
+            window.open(`https://github.com/${this.GITHUB_REPO}/releases/latest`, '_system');
             return;
           }
 
           const Filesystem = NativeBridge.getPlugin('Filesystem');
           const FileOpener = NativeBridge.getPlugin('FileOpener');
-          if (!Filesystem || !FileOpener) {
-            window.open(this.apkAssetUrl, '_blank');
+
+          // Si los plugins nativos no están listos, abrir descarga directa en el navegador de Android
+          if (!Filesystem || typeof Filesystem.downloadFile !== 'function' || !FileOpener) {
+            window.open(this.apkAssetUrl, '_system');
             return;
           }
 
@@ -2724,84 +2726,47 @@
             progressWrap.classList.remove('hidden');
             progressWrap.classList.add('flex');
           }
+          if (progressBar) progressBar.style.width = '10%';
+          if (progressText) progressText.textContent = 'Conectando con el servidor...';
 
+          let progressListener = null;
           try {
-            const response = await fetch(this.apkAssetUrl);
-            if (!response.ok) throw new Error(`Error descarga HTTP ${response.status}`);
-
-            const contentLength = parseInt(response.headers.get('content-length') || '0', 10);
-            let buffer;
-
-            if (response.body && contentLength > 0) {
-              const reader = response.body.getReader();
-              const chunks = [];
-              let received = 0;
-              while (true) {
-                const { done, value } = await reader.read();
-                if (done) break;
-                chunks.push(value);
-                received += value.length;
-                const pct = Math.min(100, Math.round((received / contentLength) * 100));
-                if (progressBar) progressBar.style.width = `${pct}%`;
-                if (progressText) progressText.textContent = `Descargando APK... ${pct}%`;
-              }
-              const merged = new Uint8Array(received);
-              let offset = 0;
-              for (const chunk of chunks) {
-                merged.set(chunk, offset);
-                offset += chunk.length;
-              }
-              buffer = merged.buffer;
-            } else {
-              if (progressBar) progressBar.style.width = '60%';
-              if (progressText) progressText.textContent = 'Descargando paquete APK...';
-              buffer = await response.arrayBuffer();
-              if (progressBar) progressBar.style.width = '100%';
+            // Escuchar el progreso de descarga nativa en segundo plano
+            if (typeof Filesystem.addListener === 'function') {
+              progressListener = await Filesystem.addListener('progress', (status) => {
+                if (status && status.contentLength > 0) {
+                  const pct = Math.min(100, Math.round((status.bytes / status.contentLength) * 100));
+                  if (progressBar) progressBar.style.width = `${pct}%`;
+                  if (progressText) progressText.textContent = `Descargando actualización... ${pct}%`;
+                }
+              });
             }
 
-            if (progressText) progressText.textContent = 'Guardando en Descargas...';
-            const base64Data = this.arrayBufferToBase64(buffer);
-            const verTag = (this.latestRelease && this.latestRelease.tag_name) ? this.latestRelease.tag_name.replace(/^v/i, '') : 'update';
-            const fileName = `MiCoche-v${verTag}.apk`;
+            // Descarga nativa vía Java (sin restricciones CORS de WebView y sin cargar base64 en memoria)
+            const downloadRes = await Filesystem.downloadFile({
+              url: this.apkAssetUrl,
+              path: 'MiCoche-update.apk',
+              directory: 'CACHE',
+              progress: true
+            });
 
-            let savedUri = null;
-            try {
-              // Intentar guardar en carpeta pública Download
-              await Filesystem.writeFile({
-                path: `Download/${fileName}`,
-                data: base64Data,
-                directory: 'EXTERNAL_STORAGE',
-                recursive: true
-              });
-              const uriRes = await Filesystem.getUri({
-                path: `Download/${fileName}`,
-                directory: 'EXTERNAL_STORAGE'
-              });
-              savedUri = uriRes.uri;
-            } catch (extErr) {
-              // Fallback seguro a caché privada de la app para FileProvider
-              await Filesystem.writeFile({
-                path: fileName,
-                data: base64Data,
-                directory: 'CACHE'
-              });
-              const uriRes = await Filesystem.getUri({
-                path: fileName,
-                directory: 'CACHE'
-              });
-              savedUri = uriRes.uri;
-            }
-
+            if (progressBar) progressBar.style.width = '100%';
             if (progressText) progressText.textContent = 'Iniciando instalador de Android...';
+
+            const filePath = downloadRes.path;
             await FileOpener.open({
-              filePath: savedUri,
+              filePath: filePath,
               contentType: 'application/vnd.android.package-archive'
             });
           } catch (err) {
-            console.error('[UpdateService Install]', err);
-            UIManager.showToast('Error al descargar o abrir el instalador.', 'error');
-            if (progressText) progressText.textContent = 'Error en la descarga. Inténtalo de nuevo.';
+            console.error('[UpdateService Install Native]', err);
+            // Fallback elegante: si el sistema de archivos deniega permisos o falla el intent, abrir en navegador de Android
+            if (progressText) progressText.textContent = 'Abriendo descarga directa en Android...';
+            window.open(this.apkAssetUrl, '_system');
           } finally {
+            if (progressListener && typeof progressListener.remove === 'function') {
+              try { progressListener.remove(); } catch (e) {}
+            }
             this.isDownloading = false;
             if (btn) btn.disabled = false;
           }
