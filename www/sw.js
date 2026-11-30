@@ -1,7 +1,7 @@
 // Service Worker - MiCoche PWA (ParkLab)
 // Estrategia: Cache-First para estáticos y teselas de mapa visitadas (Soporte Offline Parking Subterráneo)
 
-const CACHE_NAME = 'micoche-v2.2';
+const CACHE_NAME = 'micoche-v2.3';
 const STATIC_ASSETS = [
   './',
   './index.html',
