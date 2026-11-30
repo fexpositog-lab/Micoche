@@ -21,6 +21,8 @@ public class MainActivity extends BridgeActivity {
     @Override
     public void onCreate(Bundle savedInstanceState) {
         registerPlugin(CarBluetoothPlugin.class);
+        registerPlugin(NativeSharePlugin.class);
+        registerPlugin(NativeSpeechPlugin.class);
         super.onCreate(savedInstanceState);
         handleShortcutIntent(getIntent(), false);
     }

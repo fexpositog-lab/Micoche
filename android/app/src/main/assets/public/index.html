@@ -813,6 +813,48 @@
         if (window.navigator && window.navigator.app && typeof window.navigator.app.exitApp === 'function') {
           try { window.navigator.app.exitApp(); } catch (e) {}
         }
+      },
+
+      async shareText(options = {}) {
+        const title = options.title || 'Compartir';
+        const text = options.text || '';
+        const url = options.url || '';
+        const dialogTitle = options.dialogTitle || 'Compartir vía';
+
+        // 1. Si estamos en Capacitor nativo en Android, usar plugin nativo NativeShare
+        const NativeShare = this.getPlugin('NativeShare');
+        if (this.isNative() && NativeShare && typeof NativeShare.share === 'function') {
+          try {
+            await NativeShare.share({ title, text, url, dialogTitle });
+            return true;
+          } catch (e) {
+            console.warn('[NativeBridge] Error en NativeShare plugin:', e);
+          }
+        }
+
+        // 2. Si el navegador soporta Web Share API (Android Chrome, iOS Safari, etc.)
+        if (navigator.share) {
+          try {
+            await navigator.share({ title, text, url });
+            return true;
+          } catch (e) {
+            if (e.name === 'AbortError') return true; // Cancelado por el usuario
+            console.warn('[NativeBridge] Error en navigator.share:', e);
+          }
+        }
+
+        // 3. Fallback a portapapeles
+        try {
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            await navigator.clipboard.writeText(text);
+            UIManager.showToast('📋 Ubicación copiada al portapapeles', 'success');
+            return true;
+          }
+        } catch (e) {}
+
+        // 4. Fallback final: abrir WhatsApp Web / App
+        window.open(`https://api.whatsapp.com/send?text=${encodeURIComponent(text)}`, '_blank');
+        return true;
       }
     };
 
@@ -1046,17 +1088,18 @@
       }
     };
 
-    // 0c. VoiceNoteService: Dictado de notas por voz sin manos (Web Speech API)
+    // 0c. VoiceNoteService: Dictado de notas por voz sin manos (Plugin Nativo Android + Web Speech API)
     const VoiceNoteService = {
       recognition: null,
       isListening: false,
 
       isSupported() {
+        if (NativeBridge.isNative()) return true;
         return !!(window.SpeechRecognition || window.webkitSpeechRecognition);
       },
 
       init() {
-        if (!this.isSupported() || this.recognition) return;
+        if (NativeBridge.isNative() || !this.isSupported() || this.recognition) return;
         const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
         try {
           this.recognition = new SpeechRec();
@@ -1073,18 +1116,7 @@
           this.recognition.onresult = (event) => {
             const transcript = event.results?.[0]?.[0]?.transcript;
             if (transcript) {
-              const noteInput = document.getElementById('input-note');
-              if (noteInput) {
-                const currentText = noteInput.value.trim();
-                const newNote = currentText ? `${currentText}. ${transcript}` : transcript;
-                noteInput.value = newNote;
-                if (AppState.activeSpot) {
-                  AppState.activeSpot.note = newNote;
-                  StorageManager.setActiveSpot(AppState.activeSpot);
-                  UIManager.refreshCarDetailsUI();
-                }
-                UIManager.showToast(`🎙️ Nota: "${transcript}"`, 'success');
-              }
+              this.applyTranscript(transcript);
             }
           };
 
@@ -1108,7 +1140,63 @@
         }
       },
 
-      toggle() {
+      applyTranscript(transcript) {
+        if (!transcript) return;
+        const noteInput = document.getElementById('input-note');
+        if (noteInput) {
+          const currentText = noteInput.value.trim();
+          const newNote = currentText ? `${currentText}. ${transcript}` : transcript;
+          noteInput.value = newNote;
+          if (AppState.activeSpot) {
+            AppState.activeSpot.note = newNote;
+            StorageManager.setActiveSpot(AppState.activeSpot);
+            UIManager.refreshCarDetailsUI();
+          }
+          UIManager.showToast(`🎙️ Nota: "${transcript}"`, 'success');
+        }
+      },
+
+      async toggle() {
+        // 1. Si estamos en Capacitor nativo, usar plugin NativeSpeech
+        if (NativeBridge.isNative()) {
+          const NativeSpeech = NativeBridge.getPlugin('NativeSpeech');
+          if (NativeSpeech) {
+            if (this.isListening) {
+              try { await NativeSpeech.stopListening(); } catch (e) {}
+              this.isListening = false;
+              this.updateUI(false);
+              return;
+            }
+
+            try {
+              this.isListening = true;
+              this.updateUI(true);
+              NativeBridge.hapticImpact('LIGHT');
+              const res = await NativeSpeech.startListening({
+                language: 'es-ES',
+                prompt: 'Di la nota de tu aparcamiento (ej. columna B4)...'
+              });
+              this.isListening = false;
+              this.updateUI(false);
+              if (res && res.transcript) {
+                this.applyTranscript(res.transcript);
+              }
+            } catch (err) {
+              this.isListening = false;
+              this.updateUI(false);
+              const errMsg = typeof err === 'string' ? err : (err?.message || '');
+              console.warn('[NativeSpeech Error]', err);
+              if (errMsg.includes('denegado') || errMsg.includes('permission_denied')) {
+                UIManager.showToast('Permiso de micrófono denegado', 'error');
+              } else if (!errMsg.includes('Cancelado') && !errMsg.includes('timeout') && !errMsg.includes('no_match')) {
+                UIManager.showToast('No se pudo activar el micrófono', 'error');
+              }
+            }
+            return;
+          }
+        }
+
+        // 2. Modo Web / PWA mediante Web Speech API
         if (!this.isSupported()) {
           UIManager.showToast('Dictado por voz no disponible en este navegador', 'error');
           return;
@@ -2759,30 +2847,12 @@
         const shareTitle = '📍 Ubicación de mi coche - MiCoche';
         const shareText = `🚗 MiCoche - Ubicación de estacionamiento:\n📍 ${address}${subDetails ? `\n🏷️ ${subDetails}` : ''}\n🗺️ Ver en mapa: ${mapsUrl}`;
 
-        if (navigator.share) {
-          try {
-            await navigator.share({
-              title: shareTitle,
-              text: shareText,
-              url: mapsUrl
-            });
-            return;
-          } catch (e) {
-            if (e.name === 'AbortError') return; // Cancelación deliberada por el usuario
-          }
-        }
-
-        // Fallback a portapapeles y WhatsApp (especialmente para Chromebook y navegadores de escritorio)
-        try {
-          if (navigator.clipboard && navigator.clipboard.writeText) {
-            await navigator.clipboard.writeText(shareText);
-            UIManager.showToast('📋 Ubicación copiada al portapapeles', 'success');
-          } else {
-            throw new Error('Clipboard API no soportada');
-          }
-        } catch (e) {
-          window.open(`https://api.whatsapp.com/send?text=${encodeURIComponent(shareText)}`, '_blank');
-        }
+        await NativeBridge.shareText({
+          title: shareTitle,
+          text: shareText,
+          url: mapsUrl,
+          dialogTitle: 'Compartir ubicación de mi coche'
+        });
       });
 
       // Botón Liberar Plaza con Doble Confirmación (4s)
@@ -3388,6 +3458,7 @@
       });
 
       // Exponer servicios para simulaciones y depuración
+      window.NativeBridge = NativeBridge;
       window.UpdateService = UpdateService;
       window.NotificationService = NotificationService;
       window.VoiceNoteService = VoiceNoteService;
