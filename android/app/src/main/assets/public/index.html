@@ -239,19 +239,23 @@
 
     <!-- Lado Derecho: Selector de Vista (Mapa | Brújula) + Botón Info (Más grandes) -->
     <div class="pointer-events-auto flex items-center gap-2">
-      <!-- Selector de Vista (Mapa | Brújula) en Estado 2 -->
+      <!-- Selector de Vista (Mapa | Brújula | Realidad Aumentada) en Estado 2 -->
       <div id="view-toggle" class="hidden flex items-center p-1 rounded-2xl bg-slate-900/90 backdrop-blur-md border border-white/10 shadow-xl gap-1">
-        <button id="toggle-map-btn" type="button" aria-label="Ver Mapa" class="w-11 h-11 sm:w-12 sm:h-12 rounded-xl bg-slate-800 text-emerald-400 flex items-center justify-center transition-all active:scale-95">
-          <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 20l-5.447-2.724A1 1 0 013 16.382V5.618a1 1 0 011.447-.894L9 7m0 13l6-3m-6 3V7m6 10l4.553 2.276A1 1 0 0021 18.382V7.618a1 1 0 00-.553-.894L15 4m0 13V4m0 0L9 7"></path></svg>
+        <button id="toggle-map-btn" type="button" aria-label="Ver Mapa" class="w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-slate-800 text-emerald-400 flex items-center justify-center transition-all active:scale-95 shadow-md">
+          <svg class="w-5 h-5 sm:w-6 sm:h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 20l-5.447-2.724A1 1 0 013 16.382V5.618a1 1 0 011.447-.894L9 7m0 13l6-3m-6 3V7m6 10l4.553 2.276A1 1 0 0021 18.382V7.618a1 1 0 00-.553-.894L15 4m0 13V4m0 0L9 7"></path></svg>
         </button>
-        <button id="toggle-compass-btn" type="button" aria-label="Ver Brújula Radar" class="w-11 h-11 sm:w-12 sm:h-12 rounded-xl text-slate-400 hover:text-slate-200 flex items-center justify-center transition-all active:scale-95">
-          <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8"></path></svg>
+        <button id="toggle-compass-btn" type="button" aria-label="Ver Brújula Radar" class="w-10 h-10 sm:w-11 sm:h-11 rounded-xl text-slate-400 hover:text-slate-200 flex items-center justify-center transition-all active:scale-95">
+          <svg class="w-5 h-5 sm:w-6 sm:h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8"></path></svg>
+        </button>
+        <button id="toggle-ar-btn" type="button" aria-label="Ver Cámara Realidad Aumentada" class="w-10 h-10 sm:w-11 sm:h-11 rounded-xl text-slate-400 hover:text-slate-200 flex items-center justify-center transition-all active:scale-95">
+          <svg class="w-5 h-5 sm:w-6 sm:h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z"></path></svg>
         </button>
       </div>
 
-      <!-- Botón Info & Desarrollador (Área táctil ampliada: w-11 h-11 / w-12 h-12 con icono w-6 h-6) -->
-      <button id="info-btn" type="button" aria-label="Información y desarrollador" class="w-11 h-11 sm:w-12 sm:h-12 flex items-center justify-center rounded-2xl bg-slate-900/90 backdrop-blur-md border border-white/10 text-slate-300 hover:text-white shadow-xl active:scale-95 transition-all">
+      <!-- Botón Info & Desarrollador (Área táctil ampliada: w-11 h-11 / w-12 h-12 con icono w-6 h-6 y badge de actualización) -->
+      <button id="info-btn" type="button" aria-label="Información y desarrollador" class="relative w-11 h-11 sm:w-12 sm:h-12 flex items-center justify-center rounded-2xl bg-slate-900/90 backdrop-blur-md border border-white/10 text-slate-300 hover:text-white shadow-xl active:scale-95 transition-all">
         <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+        <span id="info-btn-badge" class="hidden absolute top-1.5 right-1.5 w-2.5 h-2.5 rounded-full bg-amber-400 border border-slate-900 animate-pulse"></span>
       </button>
     </div>
   </header>
@@ -317,6 +321,41 @@
         <button id="ios-sensor-btn" type="button" class="hidden mt-2 sm:mt-3 px-4 py-2.5 rounded-xl bg-blue-600 text-xs font-bold text-white shadow-lg active:scale-95 transition-all">
           Activar Sensor de Brújula
         </button>
+      </div>
+    </div>
+
+    <!-- VISTA 3: REALIDAD AUMENTADA TÁCTICA (AR CAMERA FINDER) -->
+    <div id="ar-container" class="hidden absolute inset-0 w-full h-full z-10 bg-slate-950 overflow-hidden select-none">
+      <!-- Stream de Video de la Cámara Trasera -->
+      <video id="ar-video" autoplay playsinline muted class="absolute inset-0 w-full h-full object-cover"></video>
+
+      <!-- HUD Táctico Superpuesto -->
+      <div class="absolute inset-0 pointer-events-none flex flex-col justify-between p-4 pt-20 pb-80 sm:pb-96">
+        <!-- Barra Superior de Telemetría AR -->
+        <div class="w-full flex items-center justify-between pointer-events-auto">
+          <div class="px-3 py-1.5 rounded-xl bg-slate-950/85 backdrop-blur-md border border-white/10 text-xs font-bold text-slate-200 flex items-center gap-2 shadow-lg">
+            <span id="ar-status-dot" class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+            <span id="ar-status-text">Buscando vehículo...</span>
+          </div>
+          <div class="px-3 py-1.5 rounded-xl bg-slate-950/85 backdrop-blur-md border border-white/10 text-xs font-bold text-amber-400 num-tabular shadow-lg">
+            <span id="ar-distance-text">0 m</span>
+          </div>
+        </div>
+
+        <!-- Retícula Flotante del Vehículo en RA -->
+        <div id="ar-target-pin" class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 transition-all duration-100 ease-out flex flex-col items-center">
+          <div id="ar-target-box" class="relative flex items-center justify-center w-16 h-16 rounded-2xl bg-slate-900/90 border-2 border-amber-400 shadow-[0_0_30px_rgba(245,158,11,0.6)] backdrop-blur-md">
+            <svg class="w-9 h-9 text-amber-400" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"></path><path stroke-linecap="round" stroke-linejoin="round" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"></path></svg>
+          </div>
+          <span id="ar-target-badge" class="mt-2 px-3 py-1 rounded-full bg-slate-900/90 border border-white/15 text-xs font-black text-amber-300 shadow-lg tracking-wide uppercase">
+            🚗 Tu Coche · 0 m
+          </span>
+        </div>
+
+        <!-- Flecha Guía cuando el coche queda fuera del campo visual -->
+        <div id="ar-chevron-guide" class="hidden absolute top-1/2 -translate-y-1/2 px-4 py-2.5 rounded-2xl bg-amber-500/95 text-slate-950 font-black text-xs uppercase shadow-2xl backdrop-blur-md animate-pulse">
+          <span id="ar-chevron-text">Gira a la derecha →</span>
+        </div>
       </div>
     </div>
   </main>
@@ -406,8 +445,15 @@
             <input id="input-spot" type="text" placeholder="Ej: B-14, Pilar Azul" maxlength="20" class="w-full mt-1 px-3 py-2 rounded-xl bg-slate-950 border border-white/10 text-xs text-slate-200 placeholder-slate-600 focus:outline-none focus:border-emerald-500">
           </div>
           <div>
-            <label for="input-note" class="text-[11px] font-semibold text-slate-400">Nota rápida</label>
-            <input id="input-note" type="text" placeholder="Ej: Cerca de salida 2" maxlength="35" class="w-full mt-1 px-3 py-2 rounded-xl bg-slate-950 border border-white/10 text-xs text-slate-200 placeholder-slate-600 focus:outline-none focus:border-emerald-500">
+            <div class="flex items-center justify-between">
+              <label for="input-note" class="text-[11px] font-semibold text-slate-400">Nota rápida</label>
+              <!-- Botón Dictado por Voz -->
+              <button id="btn-voice-note" type="button" aria-label="Dictar nota por voz" class="flex items-center gap-1 text-[11px] font-bold text-emerald-400 hover:text-emerald-300 transition-all active:scale-95 px-1 py-0.5 rounded">
+                <svg id="voice-mic-icon" class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 11a7 7 0 01-7 7m0 0a7 7 0 01-7-7m7 7v4m0 0H8m4 0h4m-4-8a3 3 0 01-3-3V5a3 3 0 116 0v6a3 3 0 01-3 3z"></path></svg>
+                <span id="voice-note-label">Dictar</span>
+              </button>
+            </div>
+            <input id="input-note" type="text" placeholder="Ej: Cerca de salida 2" maxlength="50" class="w-full mt-1 px-3 py-2 rounded-xl bg-slate-950 border border-white/10 text-xs text-slate-200 placeholder-slate-600 focus:outline-none focus:border-emerald-500">
           </div>
         </div>
 
@@ -540,7 +586,7 @@
           <img src="./icons/icon-192.png" alt="MiCoche" width="28" height="28" class="w-7 h-7 rounded-lg shadow-sm" />
           <div>
             <h3 id="info-modal-title" class="text-base font-bold text-slate-100 leading-tight">MiCoche · Actualizaciones</h3>
-            <span id="app-installed-badge" class="text-[11px] font-medium text-slate-400">Versión instalada v1.2.0</span>
+            <span id="app-installed-badge" class="text-[11px] font-medium text-slate-400">Versión instalada v1.3.0</span>
           </div>
         </div>
         <button id="close-info-modal" type="button" aria-label="Cerrar información" class="text-slate-400 hover:text-white p-2 rounded-xl transition-colors">
@@ -600,7 +646,7 @@
       <div class="p-4 rounded-2xl bg-slate-950 border border-white/5 flex flex-col gap-2.5">
         <span class="text-[10px] font-bold uppercase tracking-wider text-emerald-400">Novedades</span>
         <div>
-          <h4 id="changelog-version-title" class="text-base font-bold text-slate-100">MiCoche v1.2.0</h4>
+          <h4 id="changelog-version-title" class="text-base font-bold text-slate-100">MiCoche v1.3.0</h4>
           <p id="changelog-subtitle" class="text-xs text-slate-400 mt-0.5">Mejoras y características destacadas de esta versión</p>
         </div>
         <div class="border-t border-white/5 pt-2.5">
@@ -651,7 +697,7 @@
         </div>
       </div>
 
-      <p id="info-footer-version" class="text-[11px] text-slate-400 text-center pb-1">MiCoche 1.2.0</p>
+      <p id="info-footer-version" class="text-[11px] text-slate-400 text-center pb-1">MiCoche 1.3.0</p>
     </div>
   </div>
 
@@ -770,11 +816,13 @@
       }
     };
 
-    // 0b. NotificationService: Alertas locales nativas (Parquímetro y Cercanía)
+    // 0b. NotificationService: Alertas locales nativas (Parquímetro, Cercanía, Actualizaciones y Retorno Inteligente)
     const NotificationService = {
       METER_WARN_ID: 1001,
       METER_END_ID: 1002,
       NEAR_CAR_ID: 1003,
+      UPDATE_AVAILABLE_ID: 1004,
+      SMART_RETURN_ID: 1005,
 
       async requestPermission() {
         const LocalNotifications = NativeBridge.getPlugin('LocalNotifications');
@@ -844,7 +892,11 @@
         if (!NativeBridge.isNative() || !LocalNotifications) return;
         try {
           await LocalNotifications.cancel({
-            notifications: [{ id: this.METER_WARN_ID }, { id: this.METER_END_ID }]
+            notifications: [
+              { id: this.METER_WARN_ID },
+              { id: this.METER_END_ID },
+              { id: this.SMART_RETURN_ID }
+            ]
           });
         } catch (e) {}
       },
@@ -859,6 +911,20 @@
               UIManager.switchView('compass');
               NativeBridge.hapticVibrate(150);
               UIManager.showToast('🎯 Brújula táctica activada');
+            } else if (notifId === this.UPDATE_AVAILABLE_ID) {
+              const infoModal = document.getElementById('modal-info');
+              if (infoModal) {
+                const badge = document.getElementById('info-btn-badge');
+                if (badge) badge.classList.add('hidden');
+                infoModal.classList.remove('hidden');
+                UpdateService.renderPlatformMode();
+                UpdateService.checkForUpdates(false);
+              }
+            } else if (notifId === this.SMART_RETURN_ID && AppState.currentMode === 2) {
+              window.focus();
+              UIManager.setMode(2);
+              NativeBridge.hapticImpact('MEDIUM');
+              UIManager.showToast('🏃 Emprende el camino de regreso hacia tu coche', 'warning');
             }
           });
         } catch (e) {}
@@ -894,6 +960,189 @@
             };
           } catch (e) {}
         }
+      },
+
+      async notifyUpdateAvailable(versionTag) {
+        const title = '🚀 Actualización disponible en MiCoche';
+        const body = `La versión v${versionTag} ya está lista. Toca aquí para actualizar.`;
+
+        const LocalNotifications = NativeBridge.getPlugin('LocalNotifications');
+        if (NativeBridge.isNative() && LocalNotifications) {
+          try {
+            const granted = await this.requestPermission();
+            if (!granted) return;
+            await LocalNotifications.schedule({
+              notifications: [{
+                id: this.UPDATE_AVAILABLE_ID,
+                title: title,
+                body: body,
+                schedule: { at: new Date(Date.now() + 500) }
+              }]
+            });
+            return;
+          } catch (e) {
+            console.warn('[LocalNotifications] Error enviando notificación de actualización:', e);
+          }
+        }
+
+        // Web Notification fallback (PWA en Chrome / Chromebook / Navegador móvil)
+        if ('Notification' in window && Notification.permission === 'granted') {
+          try {
+            const n = new Notification(title, {
+              body: body,
+              icon: './icons/icon-192.png'
+            });
+            n.onclick = () => {
+              window.focus();
+              const infoModal = document.getElementById('modal-info');
+              if (infoModal) {
+                const badge = document.getElementById('info-btn-badge');
+                if (badge) badge.classList.add('hidden');
+                infoModal.classList.remove('hidden');
+                UpdateService.renderPlatformMode();
+                UpdateService.checkForUpdates(false);
+              }
+            };
+          } catch (e) {}
+        }
+      },
+
+      async notifySmartReturn(dist, walkMin, timeLeft) {
+        NativeBridge.hapticNotification('WARNING');
+        const title = '⚠️ ¡Hora de volver a tu coche!';
+        const body = `Estás a ${dist} m (~${walkMin} min a pie). Te quedan ${timeLeft} min de parquímetro.`;
+
+        const LocalNotifications = NativeBridge.getPlugin('LocalNotifications');
+        if (NativeBridge.isNative() && LocalNotifications) {
+          try {
+            const granted = await this.requestPermission();
+            if (!granted) return;
+            await LocalNotifications.schedule({
+              notifications: [{
+                id: this.SMART_RETURN_ID,
+                title: title,
+                body: body,
+                schedule: { at: new Date(Date.now() + 200) }
+              }]
+            });
+            return;
+          } catch (e) {
+            console.warn('[LocalNotifications] Error enviando aviso de retorno inteligente:', e);
+          }
+        }
+
+        if ('Notification' in window && Notification.permission === 'granted') {
+          try {
+            const n = new Notification(title, {
+              body: body,
+              icon: './icons/icon-192.png'
+            });
+            n.onclick = () => {
+              window.focus();
+              if (AppState.currentMode === 2) UIManager.setMode(2);
+            };
+          } catch (e) {}
+        }
+      }
+    };
+
+    // 0c. VoiceNoteService: Dictado de notas por voz sin manos (Web Speech API)
+    const VoiceNoteService = {
+      recognition: null,
+      isListening: false,
+
+      isSupported() {
+        return !!(window.SpeechRecognition || window.webkitSpeechRecognition);
+      },
+
+      init() {
+        if (!this.isSupported() || this.recognition) return;
+        const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+        try {
+          this.recognition = new SpeechRec();
+          this.recognition.lang = 'es-ES';
+          this.recognition.continuous = false;
+          this.recognition.interimResults = false;
+
+          this.recognition.onstart = () => {
+            this.isListening = true;
+            this.updateUI(true);
+            NativeBridge.hapticImpact('LIGHT');
+          };
+
+          this.recognition.onresult = (event) => {
+            const transcript = event.results?.[0]?.[0]?.transcript;
+            if (transcript) {
+              const noteInput = document.getElementById('input-note');
+              if (noteInput) {
+                const currentText = noteInput.value.trim();
+                const newNote = currentText ? `${currentText}. ${transcript}` : transcript;
+                noteInput.value = newNote;
+                if (AppState.activeSpot) {
+                  AppState.activeSpot.note = newNote;
+                  StorageManager.setActiveSpot(AppState.activeSpot);
+                  UIManager.refreshCarDetailsUI();
+                }
+                UIManager.showToast(`🎙️ Nota: "${transcript}"`, 'success');
+              }
+            }
+          };
+
+          this.recognition.onerror = (event) => {
+            console.warn('[VoiceNoteService Error]', event.error);
+            this.isListening = false;
+            this.updateUI(false);
+            if (event.error === 'not-allowed') {
+              UIManager.showToast('Permiso de micrófono denegado', 'error');
+            } else if (event.error !== 'no-speech') {
+              UIManager.showToast('Error en dictado por voz', 'error');
+            }
+          };
+
+          this.recognition.onend = () => {
+            this.isListening = false;
+            this.updateUI(false);
+          };
+        } catch (e) {
+          console.warn('[VoiceNoteService] No se pudo inicializar SpeechRecognition', e);
+        }
+      },
+
+      toggle() {
+        if (!this.isSupported()) {
+          UIManager.showToast('Dictado por voz no disponible en este navegador', 'error');
+          return;
+        }
+        if (!this.recognition) this.init();
+        if (!this.recognition) return;
+
+        if (this.isListening) {
+          try { this.recognition.stop(); } catch (e) {}
+        } else {
+          try {
+            this.recognition.start();
+          } catch (e) {
+            console.warn('[VoiceNoteService] Error al iniciar:', e);
+            UIManager.showToast('No se pudo activar el micrófono', 'error');
+          }
+        }
+      },
+
+      updateUI(listening) {
+        const btn = document.getElementById('btn-voice-note');
+        const label = document.getElementById('voice-note-label');
+        const icon = document.getElementById('voice-mic-icon');
+        if (!btn || !label || !icon) return;
+
+        if (listening) {
+          btn.className = 'flex items-center gap-1 text-[11px] font-bold text-red-400 bg-red-950/60 px-2 py-0.5 rounded-full border border-red-500/40 animate-pulse';
+          label.textContent = 'Escuchando...';
+          icon.className = 'w-3.5 h-3.5 text-red-400 animate-bounce';
+        } else {
+          btn.className = 'flex items-center gap-1 text-[11px] font-bold text-emerald-400 hover:text-emerald-300 transition-all active:scale-95 px-1 py-0.5 rounded';
+          label.textContent = 'Dictar';
+          icon.className = 'w-3.5 h-3.5';
+        }
       }
     };
 
@@ -913,6 +1162,7 @@
               AppState.activeSpot = spot;
               StorageManager.setActiveSpot(spot);
               UIManager.setMode(2);
+              OfflineMapService.cacheParkingRadius(spot.lat, spot.lng);
               NativeBridge.hapticNotification('SUCCESS');
               UIManager.showToast('🚗 ¡Aparcamiento guardado vía Bluetooth!');
             });
@@ -1097,6 +1347,204 @@
             NativeBridge.openNavigation(AppState.activeSpot.lat, AppState.activeSpot.lng, 'walking');
           } else {
             UIManager.showToast('ℹ️ No hay ningún coche aparcado guardado.');
+          }
+        }
+      }
+    };
+
+    // 0e. OfflineMapService: Pre-descarga de azulejos de mapa en radio de 500m (Soporte subterráneo y sin cobertura)
+    const OfflineMapService = {
+      CACHE_NAME: 'micoche-v2.2',
+
+      latLngToTile(lat, lng, zoom) {
+        const x = Math.floor(((lng + 180) / 360) * Math.pow(2, zoom));
+        const latRad = (lat * Math.PI) / 180;
+        const y = Math.floor(
+          ((1 - Math.log(Math.tan(latRad) + 1 / Math.cos(latRad)) / Math.PI) / 2) * Math.pow(2, zoom)
+        );
+        return { x, y, z: zoom };
+      },
+
+      getTileUrls(lat, lng) {
+        const urls = [];
+        // Niveles de zoom clave para navegación peatonal de proximidad
+        [16, 17].forEach((zoom) => {
+          const center = this.latLngToTile(lat, lng, zoom);
+          // Radio 3x3 de azulejos (aproximadamente 500 metros alrededor)
+          for (let dx = -1; dx <= 1; dx++) {
+            for (let dy = -1; dy <= 1; dy++) {
+              const x = center.x + dx;
+              const y = center.y + dy;
+              urls.push(`https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/${zoom}/${y}/${x}`);
+              urls.push(`https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Base/MapServer/tile/${zoom}/${y}/${x}`);
+              urls.push(`https://tile.openstreetmap.org/${zoom}/${x}/${y}.png`);
+            }
+          }
+        });
+        return urls;
+      },
+
+      async cacheParkingRadius(lat, lng) {
+        if (!('caches' in window)) return 0;
+        try {
+          const cache = await caches.open(this.CACHE_NAME);
+          const urls = this.getTileUrls(lat, lng);
+          let cachedCount = 0;
+
+          await Promise.allSettled(
+            urls.map(async (url) => {
+              const match = await cache.match(url);
+              if (!match) {
+                const response = await fetch(url, { mode: 'cors', cache: 'no-cache' });
+                if (response && response.ok) {
+                  await cache.put(url, response);
+                  cachedCount++;
+                }
+              }
+            })
+          );
+
+          console.log(`[OfflineMapService] ${cachedCount} nuevos azulejos cacheados en radio de 500m.`);
+          UIManager.showToast('🗺️ Mapa offline de 500m asegurado', 'success');
+          return cachedCount;
+        } catch (err) {
+          console.warn('[OfflineMapService] Error en pre-caché de azulejos:', err);
+          return 0;
+        }
+      }
+    };
+
+    // 0f. ARService: Localizador Peatonal en Realidad Aumentada Ligera
+    const ARService = {
+      stream: null,
+      isActive: false,
+      lastHapticCentered: false,
+
+      async start() {
+        if (this.isActive) return true;
+        const video = document.getElementById('ar-video');
+        if (!video) return false;
+
+        try {
+          if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+            throw new Error('Cámara no soportada en este entorno');
+          }
+          this.stream = await navigator.mediaDevices.getUserMedia({
+            video: {
+              facingMode: { ideal: 'environment' },
+              width: { ideal: 1280 },
+              height: { ideal: 720 }
+            },
+            audio: false
+          });
+          video.srcObject = this.stream;
+          await video.play();
+          this.isActive = true;
+          NativeBridge.hapticImpact('LIGHT');
+          return true;
+        } catch (e) {
+          console.warn('[ARService] Cámara no accesible:', e);
+          UIManager.showToast('Cámara trasera no disponible para modo AR', 'error');
+          this.stop();
+          return false;
+        }
+      },
+
+      stop() {
+        if (this.stream) {
+          try {
+            this.stream.getTracks().forEach((track) => track.stop());
+          } catch (e) {}
+          this.stream = null;
+        }
+        const video = document.getElementById('ar-video');
+        if (video) video.srcObject = null;
+        this.isActive = false;
+        this.lastHapticCentered = false;
+      },
+
+      updateAR(deviceHeading) {
+        if (!this.isActive || !AppState.activeSpot || AppState.userLat === null) return;
+
+        const dist = GeoService.calculateDistance(
+          AppState.userLat,
+          AppState.userLng,
+          AppState.activeSpot.lat,
+          AppState.activeSpot.lng
+        );
+
+        // Distancia en HUD
+        const distEl = document.getElementById('ar-distance-text');
+        const badgeEl = document.getElementById('ar-target-badge');
+        if (distEl) distEl.textContent = `${dist} m`;
+        if (badgeEl) badgeEl.textContent = `🚗 Tu Coche · ${dist} m`;
+
+        // Rumbo geodésico
+        const targetBearing = GeoService.calculateBearing(
+          AppState.userLat,
+          AppState.userLng,
+          AppState.activeSpot.lat,
+          AppState.activeSpot.lng
+        );
+
+        const diffAngle = (targetBearing - deviceHeading + 360) % 360;
+        let relAngle = diffAngle;
+        if (relAngle > 180) relAngle -= 360; // relAngle entre -180° y +180°
+
+        const targetPin = document.getElementById('ar-target-pin');
+        const targetBox = document.getElementById('ar-target-box');
+        const chevron = document.getElementById('ar-chevron-guide');
+        const chevronText = document.getElementById('ar-chevron-text');
+        const statusText = document.getElementById('ar-status-text');
+        const statusDot = document.getElementById('ar-status-dot');
+
+        if (!targetPin || !targetBox || !chevron || !chevronText) return;
+
+        const CAMERA_FOV_HALF = 30; // Ángulo de visión horizontal de cámara (±30°)
+
+        if (Math.abs(relAngle) <= CAMERA_FOV_HALF) {
+          // El coche está dentro del campo visual de la cámara
+          targetPin.style.display = 'flex';
+          chevron.classList.add('hidden');
+
+          // Proyección horizontal del pin entre 12% y 88% del ancho de pantalla
+          const pct = 50 + (relAngle / CAMERA_FOV_HALF) * 38;
+          targetPin.style.left = `${pct}%`;
+
+          if (Math.abs(relAngle) <= 5) {
+            // Coche centrado con precisión quirúrgica en el visor
+            targetBox.className = 'relative flex items-center justify-center w-16 h-16 rounded-2xl bg-emerald-500/90 border-2 border-emerald-300 shadow-[0_0_35px_rgba(16,185,129,0.8)] backdrop-blur-md animate-pulse';
+            if (statusText) statusText.textContent = '🎯 ¡Vehículo centrado!';
+            if (statusDot) statusDot.className = 'w-2 h-2 rounded-full bg-emerald-400 animate-ping';
+
+            if (!this.lastHapticCentered) {
+              this.lastHapticCentered = true;
+              NativeBridge.hapticImpact('LIGHT');
+            }
+          } else {
+            // En FOV pero no centrado
+            targetBox.className = 'relative flex items-center justify-center w-16 h-16 rounded-2xl bg-slate-900/90 border-2 border-amber-400 shadow-[0_0_30px_rgba(245,158,11,0.6)] backdrop-blur-md';
+            if (statusText) statusText.textContent = 'Vehículo en campo visual';
+            if (statusDot) statusDot.className = 'w-2 h-2 rounded-full bg-amber-400';
+            this.lastHapticCentered = false;
+          }
+        } else {
+          // Fuera del campo visual: mostrar flecha direccional hacia donde girar
+          targetPin.style.display = 'none';
+          chevron.classList.remove('hidden');
+          this.lastHapticCentered = false;
+
+          if (statusText) statusText.textContent = 'Buscando vehículo...';
+          if (statusDot) statusDot.className = 'w-2 h-2 rounded-full bg-amber-400 animate-pulse';
+
+          if (relAngle > CAMERA_FOV_HALF) {
+            chevron.style.left = 'auto';
+            chevron.style.right = '16px';
+            chevronText.textContent = `Gira a la derecha → (${Math.round(relAngle)}°)`;
+          } else {
+            chevron.style.right = 'auto';
+            chevron.style.left = '16px';
+            chevronText.textContent = `← Gira a la izquierda (${Math.round(Math.abs(relAngle))}°)`;
           }
         }
       }
@@ -1520,6 +1968,7 @@
       activeView: 'map', // 'map' | 'compass'
       nearCarTriggered: false,
       notifiedNearCar: false,
+      smartReturnTriggered: false,
       carArrivalDetected: false, // Banderola: El usuario estuvo a <=25m de la plaza
       speedConsecutiveCount: 0, // Muestras de velocidad de vehículo (>20 km/h)
       walkingModeActive: false,
@@ -1749,6 +2198,9 @@
 
         if (mode === 1) {
           // Buscando aparcamiento
+          AppState.smartReturnTriggered = false;
+          AppState.nearCarTriggered = false;
+          AppState.notifiedNearCar = false;
           panel1.classList.remove('hidden');
           panel2.classList.add('hidden');
           gpsPill.classList.remove('hidden');
@@ -1779,23 +2231,52 @@
         AppState.activeView = view;
         const mapContainer = document.getElementById('map');
         const radarContainer = document.getElementById('radar-container');
+        const arContainer = document.getElementById('ar-container');
         const mapBtn = document.getElementById('toggle-map-btn');
         const compassBtn = document.getElementById('toggle-compass-btn');
+        const arBtn = document.getElementById('toggle-ar-btn');
         const recenterBtn = document.getElementById('recenter-btn');
 
+        const baseBtnClass = 'w-10 h-10 sm:w-11 sm:h-11 rounded-xl transition-all active:scale-95 flex items-center justify-center';
+        const inactiveBtn = `${baseBtnClass} text-slate-400 hover:text-slate-200`;
+        const activeMap = `${baseBtnClass} bg-slate-800 text-emerald-400 shadow-md`;
+        const activeCompass = `${baseBtnClass} bg-slate-800 text-blue-400 shadow-md`;
+        const activeAR = `${baseBtnClass} bg-slate-800 text-amber-400 shadow-md`;
+
         if (view === 'map') {
-          mapContainer.classList.remove('hidden');
-          radarContainer.classList.add('hidden');
-          recenterBtn.classList.remove('hidden');
-          mapBtn.className = 'w-11 h-11 sm:w-12 sm:h-12 rounded-xl bg-slate-800 text-emerald-400 flex items-center justify-center transition-all active:scale-95 shadow-md';
-          compassBtn.className = 'w-11 h-11 sm:w-12 sm:h-12 rounded-xl text-slate-400 hover:text-slate-200 flex items-center justify-center transition-all active:scale-95';
-          setTimeout(() => this.map.invalidateSize(), 150);
-        } else {
-          mapContainer.classList.add('hidden');
-          radarContainer.classList.remove('hidden');
-          recenterBtn.classList.add('hidden');
-          compassBtn.className = 'w-11 h-11 sm:w-12 sm:h-12 rounded-xl bg-slate-800 text-blue-400 flex items-center justify-center transition-all active:scale-95 shadow-md';
-          mapBtn.className = 'w-11 h-11 sm:w-12 sm:h-12 rounded-xl text-slate-400 hover:text-slate-200 flex items-center justify-center transition-all active:scale-95';
+          if (mapContainer) mapContainer.classList.remove('hidden');
+          if (radarContainer) radarContainer.classList.add('hidden');
+          if (arContainer) arContainer.classList.add('hidden');
+          if (recenterBtn) recenterBtn.classList.remove('hidden');
+          if (mapBtn) mapBtn.className = activeMap;
+          if (compassBtn) compassBtn.className = inactiveBtn;
+          if (arBtn) arBtn.className = inactiveBtn;
+          ARService.stop();
+          if (this.map) setTimeout(() => this.map.invalidateSize(), 150);
+        } else if (view === 'compass') {
+          if (mapContainer) mapContainer.classList.add('hidden');
+          if (radarContainer) radarContainer.classList.remove('hidden');
+          if (arContainer) arContainer.classList.add('hidden');
+          if (recenterBtn) recenterBtn.classList.add('hidden');
+          if (mapBtn) mapBtn.className = inactiveBtn;
+          if (compassBtn) compassBtn.className = activeCompass;
+          if (arBtn) arBtn.className = inactiveBtn;
+          ARService.stop();
+        } else if (view === 'ar') {
+          if (mapContainer) mapContainer.classList.add('hidden');
+          if (radarContainer) radarContainer.classList.add('hidden');
+          if (arContainer) arContainer.classList.remove('hidden');
+          if (recenterBtn) recenterBtn.classList.add('hidden');
+          if (mapBtn) mapBtn.className = inactiveBtn;
+          if (compassBtn) compassBtn.className = inactiveBtn;
+          if (arBtn) arBtn.className = activeAR;
+          ARService.start().then((started) => {
+            if (!started) {
+              this.switchView('compass');
+            } else if (CompassService.heading !== null) {
+              ARService.updateAR(CompassService.heading);
+            }
+          });
         }
       },
 
@@ -1851,6 +2332,25 @@
           // Histéresis: si se aleja a más de 45m, se rearma el trigger automático
           AppState.nearCarTriggered = false;
           AppState.notifiedNearCar = false;
+        }
+
+        // 4. ALERTA INTELIGENTE DE RETORNO SEGÚN DISTANCIA A PIE Y PARQUÍMETRO
+        if (AppState.activeSpot.meterEndTimestamp) {
+          const remainingMs = AppState.activeSpot.meterEndTimestamp - Date.now();
+          if (remainingMs > 0) {
+            const remainingMin = Math.ceil(remainingMs / 60000);
+            const walkMin = Math.ceil(dist / 75) + 4; // 75 m/min + 4 min margen
+
+            if (remainingMin <= walkMin) {
+              if (!AppState.smartReturnTriggered) {
+                AppState.smartReturnTriggered = true;
+                NotificationService.notifySmartReturn(dist, walkMin, remainingMin);
+                this.showToast(`⚠️ ¡Vence en ${remainingMin}m! Estás a ${walkMin}m a pie. Emprende el regreso.`, 'error');
+              }
+            } else if (remainingMin > walkMin + 5) {
+              AppState.smartReturnTriggered = false;
+            }
+          }
         }
       },
 
@@ -2041,17 +2541,32 @@
           const percent = Math.min(100, Math.max(0, 100 - (remainingMs / totalDuration) * 100));
           progressBar.style.width = `${percent}%`;
 
-          if (remainingMinutes <= 15) {
+          // Calcular tiempo a pie si tenemos posición del usuario
+          let walkMin = null;
+          if (AppState.userLat !== null && spot.lat !== null) {
+            const dist = GeoService.calculateDistance(AppState.userLat, AppState.userLng, spot.lat, spot.lng);
+            walkMin = Math.ceil(dist / 75) + 4; // 75 m/min + 4 min margen
+          }
+
+          if (walkMin !== null && remainingMinutes <= walkMin) {
+            // ¡Peligro de multa! El tiempo a pie iguala o supera el tiempo restante
+            progressBar.className = 'h-full bg-gradient-to-r from-amber-500 to-red-500 rounded-full animate-pulse';
+            dot.className = 'w-2 h-2 rounded-full bg-red-500 animate-ping';
+            timeLeftSpan.textContent = `¡Sal ya! Vence en ${remainingMinutes}m (~${walkMin}m a pie)`;
+            timeLeftSpan.className = 'text-red-400 font-black animate-pulse';
+          } else if (remainingMinutes <= 15) {
             // Menos de 15 min: Ámbar pulsante
             progressBar.className = 'h-full bg-amber-400 rounded-full';
             dot.className = 'w-2 h-2 rounded-full bg-amber-400 animate-ping';
-            timeLeftSpan.textContent = `Aviso: quedan ${remainingMinutes} min`;
+            const walkText = walkMin ? ` (${walkMin}m a pie)` : '';
+            timeLeftSpan.textContent = `Aviso: quedan ${remainingMinutes} min${walkText}`;
             timeLeftSpan.className = 'text-amber-400 font-bold';
           } else {
             // Tiempo holgado: Verde óptimo
             progressBar.className = 'h-full bg-emerald-400 rounded-full';
             dot.className = 'w-2 h-2 rounded-full bg-emerald-400';
-            timeLeftSpan.textContent = `Restan ${remainingMinutes} min`;
+            const walkText = walkMin ? ` (a ${walkMin}m a pie)` : '';
+            timeLeftSpan.textContent = `Restan ${remainingMinutes} min${walkText}`;
             timeLeftSpan.className = 'text-slate-300 font-medium';
           }
         }
@@ -2111,9 +2626,12 @@
         }
       );
 
-      // 4. Iniciar Brújula
+      // 4. Iniciar Brújula y Realidad Aumentada
       CompassService.init((heading) => {
         UIManager.updateCompass(heading);
+        if (AppState.activeView === 'ar') {
+          ARService.updateAR(heading);
+        }
       });
 
       // 5. Intervalos periódicos de refresco (telemetría y parquímetro)
@@ -2154,6 +2672,9 @@
         AppState.activeSpot = newSpot;
         StorageManager.setActiveSpot(newSpot);
         UIManager.setMode(2);
+
+        // Pre-descarga de azulejos offline en radio de 500m
+        OfflineMapService.cacheParkingRadius(lat, lng);
 
         // Geocodificación inversa en segundo plano
         GeoService.reverseGeocode(lat, lng).then((resolvedAddress) => {
@@ -2222,27 +2743,45 @@
         NativeBridge.openNavigation(AppState.activeSpot.lat, AppState.activeSpot.lng, 'driving');
       });
 
-      // Compartir Ubicación (Web Share API)
+      // Compartir Ubicación (Web Share API con fallback robusto)
       document.getElementById('btn-share').addEventListener('click', async () => {
         if (!AppState.activeSpot) return;
+        NativeBridge.hapticImpact('LIGHT');
         const s = AppState.activeSpot;
-        const text = `🚗 He aparcado el coche aquí (Planta: ${s.floor || 0}, Plaza: ${s.spot || 'N/A'})\nRuta en Google Maps: https://maps.google.com/?q=${s.lat},${s.lng}`;
+        const floorStr = (s.floor !== undefined && s.floor !== null && s.floor !== '') ? `Planta ${s.floor}` : '';
+        const spotStr = s.spot ? `Plaza ${s.spot}` : '';
+        const noteStr = s.note ? `Nota: ${s.note}` : '';
+        const subDetails = [floorStr, spotStr, noteStr].filter(Boolean).join(' | ');
+
+        const address = (s.address && s.address !== 'Resolviendo calle...') ? s.address : 'Ubicación guardada';
+        const mapsUrl = `https://www.google.com/maps/search/?api=1&query=${s.lat},${s.lng}`;
+
+        const shareTitle = '📍 Ubicación de mi coche - MiCoche';
+        const shareText = `🚗 MiCoche - Ubicación de estacionamiento:\n📍 ${address}${subDetails ? `\n🏷️ ${subDetails}` : ''}\n🗺️ Ver en mapa: ${mapsUrl}`;
 
         if (navigator.share) {
           try {
             await navigator.share({
-              title: 'Ubicación de mi coche',
-              text: text
+              title: shareTitle,
+              text: shareText,
+              url: mapsUrl
             });
-          } catch (e) {}
-        } else {
-          // Fallback a portapapeles
-          try {
-            await navigator.clipboard.writeText(text);
-            alert('¡Enlace copiado al portapapeles!');
+            return;
           } catch (e) {
-            window.open(`https://api.whatsapp.com/send?text=${encodeURIComponent(text)}`, '_blank');
+            if (e.name === 'AbortError') return; // Cancelación deliberada por el usuario
           }
+        }
+
+        // Fallback a portapapeles y WhatsApp (especialmente para Chromebook y navegadores de escritorio)
+        try {
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            await navigator.clipboard.writeText(shareText);
+            UIManager.showToast('📋 Ubicación copiada al portapapeles', 'success');
+          } else {
+            throw new Error('Clipboard API no soportada');
+          }
+        } catch (e) {
+          window.open(`https://api.whatsapp.com/send?text=${encodeURIComponent(shareText)}`, '_blank');
         }
       });
 
@@ -2270,9 +2809,10 @@
         }
       });
 
-      // Conmutadores de vista (Mapa / Radar)
+      // Conmutadores de vista (Mapa / Radar / Realidad Aumentada)
       document.getElementById('toggle-map-btn').addEventListener('click', () => UIManager.switchView('map'));
       document.getElementById('toggle-compass-btn').addEventListener('click', () => UIManager.switchView('compass'));
+      document.getElementById('toggle-ar-btn').addEventListener('click', () => UIManager.switchView('ar'));
 
       // Re-centrar mapa
       document.getElementById('recenter-btn').addEventListener('click', () => {
@@ -2313,6 +2853,14 @@
       };
       document.getElementById('input-spot').addEventListener('change', saveInputs);
       document.getElementById('input-note').addEventListener('change', saveInputs);
+
+      // Dictado por voz sin manos para Nota rápida
+      const voiceBtn = document.getElementById('btn-voice-note');
+      if (voiceBtn) {
+        voiceBtn.addEventListener('click', () => {
+          VoiceNoteService.toggle();
+        });
+      }
 
       // Helper compartido para guardar y mostrar foto de ticket/columna
       const saveAndShowPhoto = async (dataUrl) => {
@@ -2489,9 +3037,10 @@
 
       // Modal Información, Actualizaciones y Desarrollador
       const UpdateService = {
-        CURRENT_VERSION: '1.2.0',
+        CURRENT_VERSION: '1.3.0',
         GITHUB_REPO: 'fexpositog-lab/Micoche',
         LAST_CHECK_KEY: 'micoche_last_update_check',
+        CHECK_INTERVAL_MS: 7 * 24 * 60 * 60 * 1000, // 7 días (comprobación semanal)
         latestRelease: null,
         apkAssetUrl: null,
         isDownloading: false,
@@ -2499,6 +3048,30 @@
         init() {
           this.renderPlatformMode();
           this.updateLastCheckedLabel();
+          // Comprobación silenciosa periódica semanal tras 3 segundos de arranque
+          setTimeout(() => {
+            this.checkWeeklyUpdate(false);
+          }, 3000);
+        },
+
+        async checkWeeklyUpdate(force = false) {
+          const ts = localStorage.getItem(this.LAST_CHECK_KEY);
+          const now = Date.now();
+          const shouldCheck = force || !ts || (now - parseInt(ts, 10)) >= this.CHECK_INTERVAL_MS;
+          if (shouldCheck) {
+            console.log('[UpdateService] Ejecutando comprobación semanal de actualizaciones en GitHub...');
+            await this.checkForUpdates(false, true);
+          }
+        },
+
+        // Helper de simulación para pruebas en desarrollo/Chromebook
+        async simulateWeeklyCheck(simulatedRemoteVersion = '1.3.0') {
+          console.log(`[UpdateService Simulator] Simulando comprobación semanal con versión v${simulatedRemoteVersion}...`);
+          localStorage.setItem(this.LAST_CHECK_KEY, String(Date.now() - this.CHECK_INTERVAL_MS - 1000));
+          const badge = document.getElementById('info-btn-badge');
+          if (badge) badge.classList.remove('hidden');
+          await NotificationService.notifyUpdateAvailable(simulatedRemoteVersion);
+          UIManager.showToast(`[Simulación] Notificación enviada: v${simulatedRemoteVersion} disponible`, 'success');
         },
 
         renderPlatformMode() {
@@ -2615,13 +3188,14 @@
           });
         },
 
-        async checkForUpdates(manual = false) {
+        async checkForUpdates(manual = false, isWeeklyAuto = false) {
           const refreshIcon = document.getElementById('update-refresh-icon');
           const statusTitle = document.getElementById('update-status-title');
           const statusDot = document.getElementById('update-status-dot');
           const nativeAction = document.getElementById('native-update-action');
           const downloadLabel = document.getElementById('btn-download-update-label');
           const webBtn = document.getElementById('btn-web-download-apk');
+          const badge = document.getElementById('info-btn-badge');
 
           if (refreshIcon) refreshIcon.classList.add('animate-spin');
           if (statusTitle) statusTitle.textContent = 'Buscando actualizaciones...';
@@ -2635,6 +3209,7 @@
             if (res.status === 404) {
               localStorage.setItem(this.LAST_CHECK_KEY, String(Date.now()));
               this.updateLastCheckedLabel();
+              if (badge) badge.classList.add('hidden');
               if (statusTitle) statusTitle.textContent = 'Estás en la última versión';
               if (statusDot) statusDot.className = 'w-2 h-2 rounded-full bg-emerald-400 shrink-0';
               if (nativeAction) nativeAction.classList.add('hidden');
@@ -2662,6 +3237,7 @@
             const hasUpdate = remoteVer && this.compareVersions(remoteVer, this.CURRENT_VERSION) > 0;
 
             if (hasUpdate) {
+              if (badge) badge.classList.remove('hidden');
               if (statusTitle) statusTitle.textContent = `Nueva versión v${remoteVer} disponible`;
               if (statusDot) statusDot.className = 'w-2.5 h-2.5 rounded-full bg-amber-400 animate-pulse shrink-0';
               if (release.body) this.renderChangelog(remoteVer, release.body);
@@ -2671,8 +3247,13 @@
                 nativeAction.classList.add('flex');
                 if (downloadLabel) downloadLabel.textContent = `Descargar y actualizar (v${remoteVer})`;
               }
-              if (manual) UIManager.showToast(`¡Nueva versión v${remoteVer} disponible!`, 'success');
+              if (manual) {
+                UIManager.showToast(`¡Nueva versión v${remoteVer} disponible!`, 'success');
+              } else if (isWeeklyAuto) {
+                await NotificationService.notifyUpdateAvailable(remoteVer);
+              }
             } else {
+              if (badge) badge.classList.add('hidden');
               if (statusTitle) statusTitle.textContent = 'Estás en la última versión';
               if (statusDot) statusDot.className = 'w-2 h-2 rounded-full bg-emerald-400 shrink-0';
               if (nativeAction) nativeAction.classList.add('hidden');
@@ -2777,6 +3358,8 @@
 
       const infoModal = document.getElementById('modal-info');
       document.getElementById('info-btn').addEventListener('click', () => {
+        const badge = document.getElementById('info-btn-badge');
+        if (badge) badge.classList.add('hidden');
         infoModal.classList.remove('hidden');
         UpdateService.renderPlatformMode();
         UpdateService.checkForUpdates(false);
@@ -2796,6 +3379,23 @@
       document.getElementById('btn-bluetooth-config').addEventListener('click', () => BluetoothService.openModal());
       document.getElementById('close-bt-modal').addEventListener('click', () => btModal.classList.add('hidden'));
       document.getElementById('btn-bt-disable').addEventListener('click', () => BluetoothService.disable());
+
+      // Comprobación periódica al volver al primer plano (App Resume / PWA focus)
+      document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'visible') {
+          UpdateService.checkWeeklyUpdate(false);
+        }
+      });
+
+      // Exponer servicios para simulaciones y depuración
+      window.UpdateService = UpdateService;
+      window.NotificationService = NotificationService;
+      window.VoiceNoteService = VoiceNoteService;
+      window.OfflineMapService = OfflineMapService;
+      window.ARService = ARService;
+      window.UIManager = UIManager;
+      window.GeoService = GeoService;
+      window.AppState = AppState;
 
       // 6. Registro de Service Worker para PWA Offline (omitir dentro de Capacitor nativo)
       if ('serviceWorker' in navigator && !NativeBridge.isNative()) {
