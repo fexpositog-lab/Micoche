@@ -1965,6 +1965,28 @@
           }
           this.watchId = null;
         }
+      },
+
+      async getCurrentPositionOnce() {
+        const options = { enableHighAccuracy: true, timeout: 8000, maximumAge: 0 };
+        const Geolocation = NativeBridge.getPlugin('Geolocation');
+        if (NativeBridge.isNative() && Geolocation) {
+          try {
+            return await Geolocation.getCurrentPosition(options);
+          } catch (e) {
+            return null;
+          }
+        }
+        if ('geolocation' in navigator) {
+          return new Promise((resolve) => {
+            navigator.geolocation.getCurrentPosition(
+              (pos) => resolve(pos),
+              () => resolve(null),
+              options
+            );
+          });
+        }
+        return null;
       }
     };
 
@@ -2057,8 +2079,10 @@
       nearCarTriggered: false,
       notifiedNearCar: false,
       smartReturnTriggered: false,
-      carArrivalDetected: false, // Banderola: El usuario estuvo a <=25m de la plaza
+      carArrivalDetected: false, // Banderola: El usuario se alejó y volvió a <=25m de la plaza
+      hasWalkedAwayFromCar: false, // Banderola: El usuario se alejó >40m tras aparcar
       speedConsecutiveCount: 0, // Muestras de velocidad de vehículo (>20 km/h)
+      lastGpsFix: null, // Última posición GPS válida para calcular velocidad de respaldo
       walkingModeActive: false,
       toastTimer: null,
       releaseTimer: null,
@@ -2179,11 +2203,31 @@
         });
       },
 
-      updateUserPosition(lat, lng, accuracy, speed = null) {
+      updateUserPosition(lat, lng, accuracy, speed = null, timestamp = Date.now()) {
         AppState.userLat = lat;
         AppState.userLng = lng;
         AppState.userAccuracy = accuracy;
-        AppState.userSpeed = (typeof speed === 'number' && !isNaN(speed) && speed >= 0) ? speed : null;
+
+        // Calcular velocidad efectiva (m/s): usar Doppler GPS si >0.5 m/s, o estimar por distancia/tiempo
+        const rawSpeed = (typeof speed === 'number' && !isNaN(speed) && speed >= 0) ? speed : null;
+        let estimatedSpeed = null;
+        const fixTime = (typeof timestamp === 'number' && !isNaN(timestamp)) ? timestamp : Date.now();
+        const prev = AppState.lastGpsFix;
+        if (prev && (accuracy === null || accuracy <= 45) && (prev.accuracy === null || prev.accuracy <= 45)) {
+          const deltaSec = (fixTime - prev.time) / 1000;
+          if (deltaSec >= 1.0 && deltaSec <= 30.0) {
+            const deltaDist = GeoService.calculateDistance(prev.lat, prev.lng, lat, lng);
+            if (deltaDist >= 10) {
+              estimatedSpeed = deltaDist / deltaSec;
+            } else {
+              estimatedSpeed = 0;
+            }
+          }
+        }
+        AppState.userSpeed = (rawSpeed !== null && rawSpeed > 0.5) ? rawSpeed : (estimatedSpeed !== null ? estimatedSpeed : rawSpeed);
+        if (accuracy === null || accuracy <= 50) {
+          AppState.lastGpsFix = { lat, lng, time: fixTime, accuracy };
+        }
 
         // Crear o actualizar icono de posición del usuario
         if (!this.userMarker) {
@@ -2225,7 +2269,7 @@
         // Si estamos en Estado 2, actualizar telemetría en vivo y comprobar salida del coche
         if (AppState.currentMode === 2 && AppState.activeSpot) {
           this.refreshTelemetry();
-          this.checkVehicleDeparture(lat, lng);
+          this.checkVehicleDeparture(lat, lng, accuracy);
         }
       },
 
@@ -2289,6 +2333,9 @@
           AppState.smartReturnTriggered = false;
           AppState.nearCarTriggered = false;
           AppState.notifiedNearCar = false;
+          AppState.carArrivalDetected = false;
+          AppState.hasWalkedAwayFromCar = false;
+          AppState.speedConsecutiveCount = 0;
           panel1.classList.remove('hidden');
           panel2.classList.add('hidden');
           gpsPill.classList.remove('hidden');
@@ -2301,6 +2348,10 @@
           }
         } else {
           // Coche aparcado (Modo Rescate)
+          AppState.carArrivalDetected = false;
+          AppState.hasWalkedAwayFromCar = false;
+          AppState.speedConsecutiveCount = 0;
+          AppState.lastGpsFix = null;
           panel1.classList.add('hidden');
           panel2.classList.remove('hidden');
           gpsPill.classList.add('hidden');
@@ -2442,7 +2493,7 @@
         }
       },
 
-      checkVehicleDeparture(lat, lng) {
+      checkVehicleDeparture(lat, lng, accuracy = null) {
         if (!AppState.activeSpot) return;
 
         const dist = GeoService.calculateDistance(
@@ -2451,28 +2502,34 @@
           AppState.activeSpot.lat,
           AppState.activeSpot.lng
         );
+        const elapsedSinceParkMs = Date.now() - (AppState.activeSpot.timestamp || 0);
 
-        // Paso 1: Identificar que el usuario ha llegado al coche (<= 25m)
-        if (dist <= 25) {
+        // Ignorar lecturas GPS de muy baja precisión para evitar falsos positivos
+        const hasReliableAccuracy = (accuracy === null || accuracy === undefined || accuracy <= 65);
+
+        // Paso 1: Rastrear alejamiento a pie y posterior retorno al vehículo
+        if (elapsedSinceParkMs > 60000 && dist > 40 && hasReliableAccuracy) {
+          AppState.hasWalkedAwayFromCar = true;
+        }
+        if ((AppState.hasWalkedAwayFromCar || elapsedSinceParkMs > 120000) && dist <= 25) {
           AppState.carArrivalDetected = true;
-          return;
         }
 
-        // Paso 2: Si ya estuvo junto al coche y se está alejando
-        if (AppState.carArrivalDetected && dist > 35) {
-          // Evaluar velocidad en km/h: 1 m/s = 3.6 km/h.
+        // Paso 2: Detección directa de circulación en vehículo (>= 20 km/h)
+        // Funciona aunque no se detectase la llegada previa <= 25m (ej. salida de garaje o app abierta en marcha)
+        if (elapsedSinceParkMs > 15000 && dist > 35 && hasReliableAccuracy) {
           // 5.5 m/s = ~20 km/h (velocidad típica de vehículo rodando)
           const speed = AppState.userSpeed;
           const isDrivingSpeed = (speed !== null && speed >= 5.5);
 
           if (isDrivingSpeed) {
             AppState.speedConsecutiveCount = (AppState.speedConsecutiveCount || 0) + 1;
-          } else {
+          } else if (speed !== null && speed < 4.0) {
             AppState.speedConsecutiveCount = 0;
           }
 
-          // Si supera 20 km/h en al menos 2 lecturas consecutivas de GPS mientras se aleja
-          if (AppState.speedConsecutiveCount >= 2 || dist > 200) {
+          // Liberar si circula >= 20 km/h en 2 lecturas seguidas o si volvió al coche y se alejó > 200m
+          if (AppState.speedConsecutiveCount >= 2 || (AppState.carArrivalDetected && dist > 200)) {
             this.releaseCurrentSpot(
               '🚗 ¡Coche en marcha detectado! Plaza liberada y parquímetro cancelado.',
               true // Cerrar app para no gastar batería en segundo plano
@@ -2691,7 +2748,8 @@
             pos.coords.latitude,
             pos.coords.longitude,
             pos.coords.accuracy,
-            pos.coords.speed
+            pos.coords.speed,
+            pos.timestamp
           );
         },
         (err) => {
@@ -2817,6 +2875,23 @@
               AppState.activeSpot = latestSpot;
               UIManager.setMode(2);
               UIManager.showToast('🚗 Ubicación actualizada desde segundo plano');
+            } else if (!latestSpot && AppState.activeSpot) {
+              AppState.activeSpot = null;
+              AppState.activePhotoUrl = null;
+              UIManager.setMode(1);
+              UIManager.showToast('🚗 Plaza liberada automáticamente en segundo plano');
+            }
+          }
+          if (AppState.currentMode === 2 && AppState.activeSpot) {
+            const freshPos = await GeoService.getCurrentPositionOnce();
+            if (freshPos && freshPos.coords) {
+              UIManager.updateUserPosition(
+                freshPos.coords.latitude,
+                freshPos.coords.longitude,
+                freshPos.coords.accuracy,
+                freshPos.coords.speed,
+                freshPos.timestamp
+              );
             }
           }
           checkNearCarOnResume();
@@ -3107,7 +3182,7 @@
 
       // Modal Información, Actualizaciones y Desarrollador
       const UpdateService = {
-        CURRENT_VERSION: '1.3.1',
+        CURRENT_VERSION: '1.3.2',
         GITHUB_REPO: 'fexpositog-lab/Micoche',
         LAST_CHECK_KEY: 'micoche_last_update_check',
         CHECK_INTERVAL_MS: 7 * 24 * 60 * 60 * 1000, // 7 días (comprobación semanal)
