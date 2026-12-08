@@ -23,6 +23,8 @@ public class MainActivity extends BridgeActivity {
         registerPlugin(CarBluetoothPlugin.class);
         registerPlugin(NativeSharePlugin.class);
         registerPlugin(NativeSpeechPlugin.class);
+        registerPlugin(ParkingMonitorPlugin.class);
+        registerPlugin(AppPermissionsPlugin.class);
         super.onCreate(savedInstanceState);
         handleShortcutIntent(getIntent(), false);
     }

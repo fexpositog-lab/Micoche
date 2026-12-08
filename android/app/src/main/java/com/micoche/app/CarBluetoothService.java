@@ -6,8 +6,11 @@ import android.app.NotificationChannel;
 import android.app.NotificationManager;
 import android.app.PendingIntent;
 import android.app.Service;
+import android.bluetooth.BluetoothA2dp;
 import android.bluetooth.BluetoothAdapter;
 import android.bluetooth.BluetoothDevice;
+import android.bluetooth.BluetoothHeadset;
+import android.bluetooth.BluetoothProfile;
 import android.content.BroadcastReceiver;
 import android.content.Context;
 import android.content.Intent;
@@ -32,6 +35,8 @@ import androidx.core.content.ContextCompat;
 import org.json.JSONArray;
 import org.json.JSONObject;
 
+import java.util.LinkedList;
+
 public class CarBluetoothService extends Service {
 
     public static final String PREFS_NAME = "MiCocheBTPrefs";
@@ -48,8 +53,18 @@ public class CarBluetoothService extends Service {
     private static final int PARKED_NOTIF_ID = 4002;
     private static final int RECOVERED_NOTIF_ID = 4003;
 
+    private static final long EVENT_DEBOUNCE_MS = 5000L;
+    private static final int MAX_RECENT_LOCATIONS = 5;
+
     private BroadcastReceiver btReceiver;
     private boolean receiverRegistered = false;
+    private long lastDisconnectHandledMs = 0L;
+    private long lastConnectHandledMs = 0L;
+
+    // Buffer de últimas ubicaciones válidas mientras el coche está conectado
+    private final LinkedList<Location> recentCarLocations = new LinkedList<>();
+    private LocationListener passiveCarListener;
+    private boolean trackingCarLocation = false;
 
     @Override
     public void onCreate() {
@@ -64,6 +79,7 @@ public class CarBluetoothService extends Service {
         String targetName = prefs.getString(KEY_NAME, "Coche");
 
         if (!enabled) {
+            stopCarLocationBuffer();
             stopSelf();
             return START_NOT_STICKY;
         }
@@ -82,6 +98,7 @@ public class CarBluetoothService extends Service {
         }
 
         registerBluetoothReceiver();
+        startCarLocationBufferIfConnected();
         return START_STICKY;
     }
 
@@ -95,12 +112,7 @@ public class CarBluetoothService extends Service {
                 String action = intent.getAction();
                 if (action == null) return;
 
-                BluetoothDevice device = null;
-                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-                    device = intent.getParcelableExtra(BluetoothDevice.EXTRA_DEVICE, BluetoothDevice.class);
-                } else {
-                    device = intent.getParcelableExtra(BluetoothDevice.EXTRA_DEVICE);
-                }
+                BluetoothDevice device = getDeviceFromIntent(intent);
                 if (device == null) return;
 
                 SharedPreferences prefs = getSharedPreferences(PREFS_NAME, MODE_PRIVATE);
@@ -111,12 +123,41 @@ public class CarBluetoothService extends Service {
                     return;
                 }
 
+                long now = System.currentTimeMillis();
+
+                if (BluetoothHeadset.ACTION_CONNECTION_STATE_CHANGED.equals(action)
+                    || BluetoothA2dp.ACTION_CONNECTION_STATE_CHANGED.equals(action)) {
+                    int state = intent.getIntExtra(BluetoothProfile.EXTRA_STATE, -1);
+                    int prevState = intent.getIntExtra(BluetoothProfile.EXTRA_PREVIOUS_STATE, -1);
+
+                    if (state == BluetoothProfile.STATE_CONNECTED) {
+                        if (now - lastConnectHandledMs > EVENT_DEBOUNCE_MS) {
+                            lastConnectHandledMs = now;
+                            startCarLocationBuffer();
+                            handleBluetoothReconnected(targetName);
+                        }
+                    } else if (state == BluetoothProfile.STATE_DISCONNECTED && prevState == BluetoothProfile.STATE_CONNECTED) {
+                        if (now - lastDisconnectHandledMs > EVENT_DEBOUNCE_MS) {
+                            lastDisconnectHandledMs = now;
+                            stopCarLocationBuffer();
+                            captureAndSaveParkingLocation(targetName);
+                        }
+                    }
+                    return;
+                }
+
                 if (BluetoothDevice.ACTION_ACL_DISCONNECTED.equals(action)) {
-                    // Coche apagado -> Guardar aparcamiento automático
-                    captureAndSaveParkingLocation(targetName);
+                    if (now - lastDisconnectHandledMs > EVENT_DEBOUNCE_MS) {
+                        lastDisconnectHandledMs = now;
+                        stopCarLocationBuffer();
+                        captureAndSaveParkingLocation(targetName);
+                    }
                 } else if (BluetoothDevice.ACTION_ACL_CONNECTED.equals(action)) {
-                    // Coche encendido y conectado de nuevo -> Liberar plaza inmediatamente
-                    handleBluetoothReconnected(targetName);
+                    if (now - lastConnectHandledMs > EVENT_DEBOUNCE_MS) {
+                        lastConnectHandledMs = now;
+                        startCarLocationBuffer();
+                        handleBluetoothReconnected(targetName);
+                    }
                 }
             }
         };
@@ -124,6 +165,8 @@ public class CarBluetoothService extends Service {
         IntentFilter filter = new IntentFilter();
         filter.addAction(BluetoothDevice.ACTION_ACL_DISCONNECTED);
         filter.addAction(BluetoothDevice.ACTION_ACL_CONNECTED);
+        filter.addAction(BluetoothHeadset.ACTION_CONNECTION_STATE_CHANGED);
+        filter.addAction(BluetoothA2dp.ACTION_CONNECTION_STATE_CHANGED);
 
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
             registerReceiver(btReceiver, filter, Context.RECEIVER_EXPORTED);
@@ -133,6 +176,85 @@ public class CarBluetoothService extends Service {
         receiverRegistered = true;
     }
 
+    @SuppressWarnings("deprecation")
+    private BluetoothDevice getDeviceFromIntent(Intent intent) {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            return intent.getParcelableExtra(BluetoothDevice.EXTRA_DEVICE, BluetoothDevice.class);
+        }
+        return intent.getParcelableExtra(BluetoothDevice.EXTRA_DEVICE);
+    }
+
+    private void startCarLocationBufferIfConnected() {
+        try {
+            BluetoothAdapter adapter = BluetoothAdapter.getDefaultAdapter();
+            if (adapter == null || !adapter.isEnabled()) return;
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S
+                && ContextCompat.checkSelfPermission(this, Manifest.permission.BLUETOOTH_CONNECT) != PackageManager.PERMISSION_GRANTED) {
+                return;
+            }
+            int headsetState = adapter.getProfileConnectionState(BluetoothProfile.HEADSET);
+            int a2dpState = adapter.getProfileConnectionState(BluetoothProfile.A2DP);
+            if (headsetState == BluetoothProfile.STATE_CONNECTED || a2dpState == BluetoothProfile.STATE_CONNECTED) {
+                startCarLocationBuffer();
+            }
+        } catch (Exception ignored) {}
+    }
+
+    private void startCarLocationBuffer() {
+        if (trackingCarLocation) return;
+        boolean hasFine = ContextCompat.checkSelfPermission(this, Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED;
+        if (!hasFine) return;
+
+        final LocationManager lm = (LocationManager) getSystemService(Context.LOCATION_SERVICE);
+        if (lm == null) return;
+
+        passiveCarListener = new LocationListener() {
+            @Override
+            public void onLocationChanged(@NonNull Location location) {
+                if (location.hasAccuracy() && location.getAccuracy() > 50f) return;
+                synchronized (recentCarLocations) {
+                    recentCarLocations.addLast(location);
+                    while (recentCarLocations.size() > MAX_RECENT_LOCATIONS) {
+                        recentCarLocations.removeFirst();
+                    }
+                }
+            }
+            @Override public void onStatusChanged(String provider, int status, Bundle extras) {}
+            @Override public void onProviderEnabled(@NonNull String provider) {}
+            @Override public void onProviderDisabled(@NonNull String provider) {}
+        };
+
+        try {
+            if (lm.isProviderEnabled(LocationManager.GPS_PROVIDER)) {
+                lm.requestLocationUpdates(LocationManager.GPS_PROVIDER, 12000L, 15f, passiveCarListener, Looper.getMainLooper());
+                trackingCarLocation = true;
+            }
+        } catch (Exception ignored) {}
+    }
+
+    private void stopCarLocationBuffer() {
+        if (!trackingCarLocation || passiveCarListener == null) return;
+        try {
+            LocationManager lm = (LocationManager) getSystemService(Context.LOCATION_SERVICE);
+            if (lm != null) lm.removeUpdates(passiveCarListener);
+        } catch (Exception ignored) {}
+        trackingCarLocation = false;
+    }
+
+    private Location getLatestBufferedLocation() {
+        synchronized (recentCarLocations) {
+            if (!recentCarLocations.isEmpty()) {
+                return recentCarLocations.getLast();
+            }
+        }
+        return null;
+    }
+
+    /**
+     * Al desconectarse el Bluetooth: intenta fijar una posición precisa o detectar el inicio
+     * del paso humano (1.0 - 2.3 m/s) sin alejarse >20m del coche. Si el usuario está en un
+     * garaje sin señal GPS, cae al buffer de última ubicación válida en ruta.
+     */
     private void captureAndSaveParkingLocation(final String deviceName) {
         boolean hasFine = ContextCompat.checkSelfPermission(this, Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED;
         boolean hasCoarse = ContextCompat.checkSelfPermission(this, Manifest.permission.ACCESS_COARSE_LOCATION) == PackageManager.PERMISSION_GRANTED;
@@ -141,45 +263,59 @@ public class CarBluetoothService extends Service {
         final LocationManager lm = (LocationManager) getSystemService(Context.LOCATION_SERVICE);
         if (lm == null) return;
 
-        final Location bestLast = getBestLastKnownLocation(lm);
+        final Location buffered = getLatestBufferedLocation();
+        final Location fallbackLast = buffered != null ? buffered : getBestLastKnownLocation(lm);
         final Handler handler = new Handler(Looper.getMainLooper());
         final boolean[] handled = {false};
+        final Location[] bestCandidate = {fallbackLast};
 
-        final LocationListener singleListener = new LocationListener() {
+        final LocationListener walkRefinerListener = new LocationListener() {
             @Override
             public void onLocationChanged(@NonNull Location location) {
                 if (handled[0]) return;
-                handled[0] = true;
-                try { lm.removeUpdates(this); } catch (Exception ignored) {}
-                persistSpotAndNotify(location, deviceName);
+                if (location.hasAccuracy() && location.getAccuracy() > 45f) return;
+
+                // Si ya teníamos referencia y se ha alejado >20m, nos quedamos con la referencia del coche
+                if (fallbackLast != null && location.distanceTo(fallbackLast) > 20f) {
+                    handled[0] = true;
+                    try { lm.removeUpdates(this); } catch (Exception ignored) {}
+                    persistSpotAndNotify(fallbackLast, deviceName);
+                    return;
+                }
+
+                bestCandidate[0] = location;
+                float speed = location.hasSpeed() ? location.getSpeed() : -1f;
+                // Paso humano detectado (0.8 - 2.4 m/s) o buena precisión <= 18m
+                if ((speed >= 0.8f && speed <= 2.4f) || (location.hasAccuracy() && location.getAccuracy() <= 18f)) {
+                    handled[0] = true;
+                    try { lm.removeUpdates(this); } catch (Exception ignored) {}
+                    persistSpotAndNotify(location, deviceName);
+                }
             }
 
-            @Override
-            public void onStatusChanged(String provider, int status, Bundle extras) {}
-            @Override
-            public void onProviderEnabled(@NonNull String provider) {}
-            @Override
-            public void onProviderDisabled(@NonNull String provider) {}
+            @Override public void onStatusChanged(String provider, int status, Bundle extras) {}
+            @Override public void onProviderEnabled(@NonNull String provider) {}
+            @Override public void onProviderDisabled(@NonNull String provider) {}
         };
 
         try {
             if (lm.isProviderEnabled(LocationManager.GPS_PROVIDER)) {
-                lm.requestLocationUpdates(LocationManager.GPS_PROVIDER, 0, 0f, singleListener, Looper.getMainLooper());
+                lm.requestLocationUpdates(LocationManager.GPS_PROVIDER, 1500L, 2f, walkRefinerListener, Looper.getMainLooper());
             } else if (lm.isProviderEnabled(LocationManager.NETWORK_PROVIDER)) {
-                lm.requestLocationUpdates(LocationManager.NETWORK_PROVIDER, 0, 0f, singleListener, Looper.getMainLooper());
+                lm.requestLocationUpdates(LocationManager.NETWORK_PROVIDER, 1500L, 2f, walkRefinerListener, Looper.getMainLooper());
             }
         } catch (Exception ignored) {}
 
-        // Timeout de seguridad de 6 segundos
+        // Timeout de seguridad de 8 segundos: guarda el mejor candidato obtenido
         handler.postDelayed(() -> {
             if (!handled[0]) {
                 handled[0] = true;
-                try { lm.removeUpdates(singleListener); } catch (Exception ignored) {}
-                if (bestLast != null) {
-                    persistSpotAndNotify(bestLast, deviceName);
+                try { lm.removeUpdates(walkRefinerListener); } catch (Exception ignored) {}
+                if (bestCandidate[0] != null) {
+                    persistSpotAndNotify(bestCandidate[0], deviceName);
                 }
             }
-        }, 6000);
+        }, 8000L);
     }
 
     private Location getBestLastKnownLocation(LocationManager lm) {
@@ -216,6 +352,7 @@ public class CarBluetoothService extends Service {
             capPrefs.edit().putString("micoche_active_spot", spot.toString()).apply();
 
             showParkedNotification(deviceName);
+            ParkingMonitorService.startIfSpotActive(this);
 
             Intent broadcast = new Intent(ACTION_AUTO_PARKED);
             broadcast.setPackage(getPackageName());
@@ -229,13 +366,14 @@ public class CarBluetoothService extends Service {
             SharedPreferences capPrefs = getSharedPreferences("CapacitorStorage", MODE_PRIVATE);
             String spotJsonStr = capPrefs.getString("micoche_active_spot", null);
             if (spotJsonStr == null || spotJsonStr.trim().isEmpty() || "null".equals(spotJsonStr)) {
-                return; // No hay plaza que liberar
+                return;
             }
 
             JSONObject spot = new JSONObject(spotJsonStr);
             archiveSpotInCapacitorStorage(capPrefs, spot);
             capPrefs.edit().remove("micoche_active_spot").apply();
 
+            ParkingMonitorService.stopMonitoring(this);
             showRecoveredNotification("Bluetooth reconectado (" + deviceName + ")");
 
             Intent broadcast = new Intent(ACTION_AUTO_RECOVERED);
@@ -245,7 +383,7 @@ public class CarBluetoothService extends Service {
         } catch (Exception ignored) {}
     }
 
-    private void archiveSpotInCapacitorStorage(SharedPreferences capPrefs, JSONObject spot) {
+    public static void archiveSpotInCapacitorStorage(SharedPreferences capPrefs, JSONObject spot) {
         try {
             String historyStr = capPrefs.getString("micoche_spot_history", "[]");
             JSONArray history = new JSONArray(historyStr);
@@ -262,7 +400,7 @@ public class CarBluetoothService extends Service {
 
     private void createNotificationChannels() {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-            NotificationManager nm = getSystemService(NotificationManager.class);
+            NotificationManager nm = (NotificationManager) getSystemService(Context.NOTIFICATION_SERVICE);
             if (nm == null) return;
 
             NotificationChannel monitor = new NotificationChannel(
@@ -298,7 +436,7 @@ public class CarBluetoothService extends Service {
     }
 
     private void showParkedNotification(String deviceName) {
-        NotificationManager nm = (NotificationManager) getSystemService(Context.LOCATION_SERVICE);
+        NotificationManager nm = (NotificationManager) getSystemService(Context.NOTIFICATION_SERVICE);
         if (nm == null) return;
         Intent openIntent = new Intent(this, MainActivity.class);
         PendingIntent pi = PendingIntent.getActivity(
@@ -306,7 +444,7 @@ public class CarBluetoothService extends Service {
         );
         Notification notif = new NotificationCompat.Builder(this, CHANNEL_ALERT_ID)
             .setContentTitle("🚗 MiCoche - ¡Ubicación guardada!")
-            .setContentText("Aparcamiento registrado automáticamente al desconectarse de " + deviceName)
+            .setContentText("Aparcamiento registrado al desconectarse de " + deviceName)
             .setSmallIcon(android.R.drawable.ic_menu_mylocation)
             .setContentIntent(pi)
             .setAutoCancel(true)
@@ -315,7 +453,7 @@ public class CarBluetoothService extends Service {
     }
 
     private void showRecoveredNotification(String reason) {
-        NotificationManager nm = (NotificationManager) getSystemService(Context.LOCATION_SERVICE);
+        NotificationManager nm = (NotificationManager) getSystemService(Context.NOTIFICATION_SERVICE);
         if (nm == null) return;
         Intent openIntent = new Intent(this, MainActivity.class);
         PendingIntent pi = PendingIntent.getActivity(
@@ -333,6 +471,7 @@ public class CarBluetoothService extends Service {
 
     @Override
     public void onDestroy() {
+        stopCarLocationBuffer();
         if (receiverRegistered && btReceiver != null) {
             try { unregisterReceiver(btReceiver); } catch (Exception ignored) {}
             receiverRegistered = false;

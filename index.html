@@ -540,6 +540,7 @@
     </div>
   </div>
 
+
   <!-- Modal 2: Visor Linterna a Pantalla Completa (#FFFFFF) -->
   <div id="modal-flashlight" class="hidden fixed inset-0 z-[2500] bg-white text-slate-950 flex flex-col justify-between p-6 select-none">
     <div class="flex items-center justify-between">
@@ -557,6 +558,7 @@
       <p class="text-xs font-bold text-slate-700">Fondo blanco de máxima iluminación para parkings oscuros.</p>
     </div>
   </div>
+
 
   <!-- Modal 3: Historial de las 3 Últimas Plazas -->
   <div id="modal-history" class="hidden fixed inset-0 z-[2000] bg-slate-950/80 backdrop-blur-md flex items-end sm:items-center justify-center p-4">
@@ -576,6 +578,7 @@
       </div>
     </div>
   </div>
+
 
   <!-- Modal 4: Actualizaciones, Novedades e Información de la Aplicación -->
   <div id="modal-info" class="hidden fixed inset-0 z-[2000] bg-slate-950/80 backdrop-blur-md flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="info-modal-title">
@@ -631,6 +634,16 @@
           </div>
         </div>
 
+        <!-- Botón Web (PWA): Recargar nueva versión web -->
+        <div id="web-reload-update-action" class="hidden pt-1">
+          <button id="btn-web-reload-update" type="button" class="w-full min-h-[56px] px-4 py-3 rounded-2xl bg-gradient-to-r from-sky-500 to-indigo-500 hover:from-sky-400 hover:to-indigo-400 text-white font-bold text-sm flex items-center justify-center gap-2.5 shadow-lg shadow-sky-500/25 active:scale-[0.98] transition-all">
+            <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+            </svg>
+            <span id="btn-web-reload-label">Actualizar versión web</span>
+          </button>
+        </div>
+
         <!-- Botón Web (PWA): Descargar App Android (APK) -->
         <div id="web-apk-action" class="hidden pt-1">
           <a id="btn-web-download-apk" href="https://github.com/fexpositog-lab/Micoche/releases/latest/download/MiCoche.apk" download="MiCoche.apk" class="w-full min-h-[56px] px-4 py-3 rounded-2xl bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-400 hover:to-teal-400 text-white font-bold text-sm flex items-center justify-center gap-2.5 shadow-lg shadow-emerald-500/25 active:scale-[0.98] transition-all">
@@ -640,6 +653,29 @@
             <span>Descargar la App Android (APK)</span>
           </a>
         </div>
+      </div>
+
+      <!-- Bloque 1b: Tarjeta Compartir MiCoche (APK directo) -->
+      <div class="p-4 rounded-2xl bg-slate-950 border border-emerald-500/20 flex flex-col gap-3">
+        <div class="flex items-center justify-between gap-2">
+          <div class="flex items-center gap-2.5 min-w-0">
+            <div class="w-9 h-9 rounded-xl bg-emerald-500/15 text-emerald-400 flex items-center justify-center shrink-0">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z" />
+              </svg>
+            </div>
+            <div class="min-w-0">
+              <h4 class="text-sm font-bold text-slate-100 leading-tight">Compartir MiCoche</h4>
+              <p id="share-apk-subtitle" class="text-[11px] text-slate-400 truncate">Envía el APK más reciente por WhatsApp, Telegram...</p>
+            </div>
+          </div>
+        </div>
+        <button id="btn-share-app-apk" type="button" class="w-full min-h-[56px] px-4 py-3 rounded-2xl bg-slate-800 hover:bg-slate-700 border border-white/10 text-slate-100 font-bold text-sm flex items-center justify-center gap-2 active:scale-[0.98] transition-all">
+          <svg class="w-5 h-5 text-emerald-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8" />
+          </svg>
+          <span id="btn-share-app-apk-label">Compartir APK de MiCoche</span>
+        </button>
       </div>
 
       <!-- Bloque 2: Log de Cambios (Novedades) -->
@@ -701,6 +737,7 @@
     </div>
   </div>
 
+
   <!-- Modal 5: Aparcamiento Automático por Bluetooth -->
   <div id="modal-bluetooth" class="hidden fixed inset-0 z-[2000] bg-slate-950/80 backdrop-blur-md flex items-center justify-center p-4">
     <div class="w-full max-w-sm rounded-3xl bg-slate-900 border border-white/10 p-6 flex flex-col gap-4 shadow-2xl">
@@ -733,6 +770,58 @@
         <div id="bt-devices-list" class="flex flex-col gap-2 max-h-56 overflow-y-auto no-scrollbar">
           <p class="text-xs text-slate-500 py-3 text-center">Cargando dispositivos...</p>
         </div>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- Banner amable de actualización disponible (Pasos 4-5) -->
+  <div id="update-available-banner" class="hidden fixed top-16 left-4 right-4 z-[1850] max-w-md mx-auto rounded-2xl bg-slate-900/95 backdrop-blur-md border border-emerald-500/40 p-3.5 shadow-2xl flex items-center justify-between gap-3" role="status" aria-live="polite">
+    <div class="flex items-center gap-2.5 min-w-0">
+      <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse shrink-0"></span>
+      <div class="min-w-0">
+        <p id="update-banner-title" class="text-xs font-bold text-slate-100 truncate">Actualización disponible</p>
+        <p id="update-banner-subtitle" class="text-[11px] text-slate-400 truncate">Nueva versión lista para instalar</p>
+      </div>
+    </div>
+    <div class="flex items-center gap-1.5 shrink-0">
+      <button id="btn-update-banner-action" type="button" class="px-3 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-extrabold active:scale-95 transition-all">
+        Actualizar
+      </button>
+      <button id="btn-update-banner-close" type="button" aria-label="Cerrar aviso de actualización" class="p-2 rounded-xl text-slate-400 hover:text-white hover:bg-white/5 active:scale-95 transition-all">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"></path></svg>
+      </button>
+    </div>
+  </div>
+
+  <!-- Modal 6: Asistente de Permisos al Instalar / Actualizar -->
+  <div id="modal-permissions" class="hidden fixed inset-0 z-[2100] bg-slate-950/85 backdrop-blur-md flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="perm-modal-title">
+    <div class="w-full max-w-sm rounded-3xl bg-slate-900 border border-white/10 p-5 flex flex-col gap-4 shadow-2xl">
+      <div class="flex items-center justify-between">
+        <div>
+          <h3 id="perm-modal-title" class="text-base font-bold text-slate-100">Permisos necesarios</h3>
+          <p class="text-xs text-slate-400 mt-0.5">Para que MiCoche aparque y libere en segundo plano al 100%</p>
+        </div>
+        <button id="close-perm-modal" type="button" aria-label="Cerrar permisos" class="text-slate-400 hover:text-white p-2 rounded-xl">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+        </button>
+      </div>
+
+      <ul id="permissions-status-list" class="flex flex-col gap-2 text-xs bg-slate-950 rounded-2xl p-3.5 border border-white/5">
+        <li class="text-slate-400">Comprobando permisos...</li>
+      </ul>
+
+      <p class="text-[11px] text-amber-300/90 leading-relaxed px-1">
+        En ubicación, selecciona <strong>"Permitir siempre"</strong> para detectar cuando circulas aunque la app esté cerrada.
+      </p>
+
+      <div class="flex flex-col gap-2">
+        <button id="btn-grant-all-perms" type="button" class="w-full min-h-[56px] px-4 py-3 rounded-2xl bg-gradient-to-r from-emerald-500 to-teal-500 text-slate-950 font-extrabold text-sm shadow-lg shadow-emerald-500/20 active:scale-[0.98] transition-all">
+          Activar permisos faltantes
+        </button>
+        <button id="btn-skip-perms" type="button" class="w-full py-2.5 rounded-xl text-xs font-semibold text-slate-400 hover:text-slate-200 transition-colors">
+          Más tarde
+        </button>
       </div>
     </div>
   </div>
@@ -855,6 +944,28 @@
         // 4. Fallback final: abrir WhatsApp Web / App
         window.open(`https://api.whatsapp.com/send?text=${encodeURIComponent(text)}`, '_blank');
         return true;
+      },
+
+      async shareFile(options = {}) {
+        const NativeShare = this.getPlugin('NativeShare');
+        if (this.isNative() && NativeShare && typeof NativeShare.shareFile === 'function') {
+          return await NativeShare.shareFile(options);
+        }
+        throw new Error('shareFile solo disponible en Android nativo');
+      },
+
+      async startParkingMonitor() {
+        const ParkingMonitor = this.getPlugin('ParkingMonitor');
+        if (this.isNative() && ParkingMonitor && typeof ParkingMonitor.startMonitoring === 'function') {
+          try { await ParkingMonitor.startMonitoring(); } catch (e) {}
+        }
+      },
+
+      async stopParkingMonitor() {
+        const ParkingMonitor = this.getPlugin('ParkingMonitor');
+        if (this.isNative() && ParkingMonitor && typeof ParkingMonitor.stopMonitoring === 'function') {
+          try { await ParkingMonitor.stopMonitoring(); } catch (e) {}
+        }
       }
     };
 
@@ -2363,6 +2474,7 @@
           }
           this.refreshCarDetailsUI();
           this.fitMapBounds();
+          NativeBridge.startParkingMonitor();
         }
       },
 
@@ -2551,6 +2663,7 @@
         }
 
         StorageManager.clearActiveSpot();
+        NativeBridge.stopParkingMonitor();
         AppState.activeSpot = null;
         AppState.activePhotoUrl = null;
         AppState.carArrivalDetected = false;
@@ -3182,23 +3295,28 @@
 
       // Modal Información, Actualizaciones y Desarrollador
       const UpdateService = {
-        CURRENT_VERSION: '1.3.3',
+        CURRENT_VERSION: '1.4.0',
         GITHUB_REPO: 'fexpositog-lab/Micoche',
         LAST_CHECK_KEY: 'micoche_last_update_check',
-        CHECK_INTERVAL_MS: 7 * 24 * 60 * 60 * 1000, // 7 días (comprobación semanal)
+        CACHED_APK_VER_KEY: 'micoche_cached_apk_version',
+        CHECK_INTERVAL_MS: 5 * 60 * 1000, // 5 minutos de cooldown entre comprobaciones silenciosas al reanudar
         latestRelease: null,
+        latestRemoteVersion: null,
         apkAssetUrl: null,
+        dismissedVersion: null,
         isDownloading: false,
+        isSharingApk: false,
 
         init() {
           const installedBadge = document.getElementById('app-installed-badge');
           if (installedBadge) installedBadge.textContent = `Versión instalada v${this.CURRENT_VERSION}`;
           this.renderPlatformMode();
           this.updateLastCheckedLabel();
-          // Comprobación silenciosa periódica semanal tras 3 segundos de arranque
+          this.updateShareApkSubtitle();
+          // Paso 1 y 2: Arranque sin esperas y búsqueda silenciosa en segundo plano tras 1.5s
           setTimeout(() => {
-            this.checkWeeklyUpdate(false);
-          }, 3000);
+            this.checkForUpdates(false, true);
+          }, 1500);
         },
 
         async checkWeeklyUpdate(force = false) {
@@ -3206,8 +3324,69 @@
           const now = Date.now();
           const shouldCheck = force || !ts || (now - parseInt(ts, 10)) >= this.CHECK_INTERVAL_MS;
           if (shouldCheck) {
-            console.log('[UpdateService] Ejecutando comprobación semanal de actualizaciones en GitHub...');
             await this.checkForUpdates(false, true);
+          }
+        },
+
+        showUpdateBanner(remoteVer) {
+          if (!remoteVer || this.dismissedVersion === remoteVer) return;
+          const banner = document.getElementById('update-available-banner');
+          const title = document.getElementById('update-banner-title');
+          const sub = document.getElementById('update-banner-subtitle');
+          if (!banner) return;
+          if (title) title.textContent = `Actualización v${remoteVer} disponible`;
+          if (sub) sub.textContent = NativeBridge.isNative() ? 'Nueva versión APK lista para instalar' : 'Nueva versión web lista para cargar';
+          banner.classList.remove('hidden');
+        },
+
+        hideUpdateBanner(dismiss = false) {
+          const banner = document.getElementById('update-available-banner');
+          if (banner) banner.classList.add('hidden');
+          if (dismiss && this.latestRemoteVersion) {
+            this.dismissedVersion = this.latestRemoteVersion;
+          }
+        },
+
+        async triggerPrimaryUpdate() {
+          this.hideUpdateBanner(false);
+          const infoModal = document.getElementById('modal-info');
+          if (infoModal) infoModal.classList.remove('hidden');
+          this.renderPlatformMode();
+
+          if (NativeBridge.isNative()) {
+            await this.downloadAndInstall();
+          } else {
+            await this.reloadWebUpdate();
+          }
+        },
+
+        async reloadWebUpdate() {
+          const label = document.getElementById('btn-web-reload-label');
+          if (label) label.textContent = 'Actualizando aplicación web...';
+          try {
+            if ('serviceWorker' in navigator) {
+              const regs = await navigator.serviceWorker.getRegistrations();
+              await Promise.all(regs.map((r) => r.update()));
+            }
+            if ('caches' in window) {
+              const keys = await caches.keys();
+              await Promise.all(keys.map((k) => caches.delete(k)));
+            }
+          } catch (e) {}
+          // Paso 6: Recarga limpia conservando localStorage e IndexedDB intactos
+          window.location.reload();
+        },
+
+        updateShareApkSubtitle() {
+          const sub = document.getElementById('share-apk-subtitle');
+          if (!sub) return;
+          const cachedVer = localStorage.getItem(this.CACHED_APK_VER_KEY);
+          if (NativeBridge.isNative() && cachedVer) {
+            sub.textContent = `APK v${cachedVer} listo en caché para enviar`;
+          } else if (NativeBridge.isNative()) {
+            sub.textContent = 'Envía el APK más reciente por WhatsApp, Telegram...';
+          } else {
+            sub.textContent = 'Comparte el enlace de descarga de MiCoche';
           }
         },
 
@@ -3372,6 +3551,7 @@
             this.updateLastCheckedLabel();
 
             const remoteVer = (release.tag_name || '').replace(/^v/i, '');
+            this.latestRemoteVersion = remoteVer || null;
             const apkAsset = Array.isArray(release.assets)
               ? release.assets.find((a) => a.name && a.name.toLowerCase().endsWith('.apk'))
               : null;
@@ -3382,6 +3562,7 @@
             }
 
             const hasUpdate = remoteVer && this.compareVersions(remoteVer, this.CURRENT_VERSION) > 0;
+            const webReloadAction = document.getElementById('web-reload-update-action');
 
             if (hasUpdate) {
               if (badge) badge.classList.remove('hidden');
@@ -3393,25 +3574,37 @@
                 nativeAction.classList.remove('hidden');
                 nativeAction.classList.add('flex');
                 if (downloadLabel) downloadLabel.textContent = `Descargar y actualizar (v${remoteVer})`;
+              } else if (!NativeBridge.isNative() && webReloadAction) {
+                webReloadAction.classList.remove('hidden');
               }
+
+              // Paso 4: Mostrar banner amable no intrusivo
+              this.showUpdateBanner(remoteVer);
+
               if (manual) {
                 UIManager.showToast(`¡Nueva versión v${remoteVer} disponible!`, 'success');
               } else if (isWeeklyAuto) {
                 await NotificationService.notifyUpdateAvailable(remoteVer);
               }
             } else {
+              // Paso 3: Al día (sin ruido)
+              this.hideUpdateBanner(false);
               if (badge) badge.classList.add('hidden');
               if (statusTitle) statusTitle.textContent = 'Estás en la última versión';
               if (statusDot) statusDot.className = 'w-2 h-2 rounded-full bg-emerald-400 shrink-0';
               if (nativeAction) nativeAction.classList.add('hidden');
+              if (webReloadAction) webReloadAction.classList.add('hidden');
               if (release.body) this.renderChangelog(remoteVer || this.CURRENT_VERSION, release.body);
               if (manual) UIManager.showToast('Tu aplicación está actualizada.', 'success');
             }
           } catch (err) {
             console.warn('[UpdateService]', err);
-            if (statusTitle) statusTitle.textContent = 'No se pudo comprobar';
-            if (statusDot) statusDot.className = 'w-2 h-2 rounded-full bg-red-500 shrink-0';
-            if (manual) UIManager.showToast('Sin conexión o error al consultar GitHub.', 'error');
+            // Paso 2: Si es comprobación silenciosa y falla la red, no mostrar errores técnicos al usuario
+            if (manual) {
+              if (statusTitle) statusTitle.textContent = 'No se pudo comprobar';
+              if (statusDot) statusDot.className = 'w-2 h-2 rounded-full bg-red-500 shrink-0';
+              UIManager.showToast('Sin conexión o error al consultar GitHub.', 'error');
+            }
           } finally {
             if (refreshIcon) refreshIcon.classList.remove('animate-spin');
           }
@@ -3478,6 +3671,9 @@
               progress: true
             });
 
+            localStorage.setItem(this.CACHED_APK_VER_KEY, this.latestRemoteVersion || this.CURRENT_VERSION);
+            this.updateShareApkSubtitle();
+
             if (progressBar) progressBar.style.width = '100%';
             if (progressText) progressText.textContent = 'Iniciando instalador de Android...';
 
@@ -3498,10 +3694,158 @@
             this.isDownloading = false;
             if (btn) btn.disabled = false;
           }
+        },
+
+        async shareAppApk() {
+          if (this.isSharingApk) return;
+          const fallbackUrl = this.apkAssetUrl || `https://github.com/${this.GITHUB_REPO}/releases/latest/download/MiCoche.apk`;
+          const btnLabel = document.getElementById('btn-share-app-apk-label');
+
+          if (!NativeBridge.isNative()) {
+            await NativeBridge.shareText({
+              title: 'MiCoche App',
+              text: `🚗 Descarga MiCoche (v${this.CURRENT_VERSION}) para localizar tu coche aparcado:`,
+              url: fallbackUrl,
+              dialogTitle: 'Compartir MiCoche'
+            });
+            return;
+          }
+
+          this.isSharingApk = true;
+          const Filesystem = NativeBridge.getPlugin('Filesystem');
+          let hasCachedApk = false;
+
+          try {
+            if (Filesystem && typeof Filesystem.stat === 'function') {
+              try {
+                const stat = await Filesystem.stat({ path: 'MiCoche-update.apk', directory: 'CACHE' });
+                if (stat && stat.size > 0) hasCachedApk = true;
+              } catch (e) {
+                hasCachedApk = false;
+              }
+            }
+
+            if (!hasCachedApk && Filesystem && typeof Filesystem.downloadFile === 'function') {
+              if (btnLabel) btnLabel.textContent = 'Descargando APK para compartir...';
+              let urlToFetch = this.apkAssetUrl;
+              if (!urlToFetch) {
+                try {
+                  const res = await fetch(`https://api.github.com/repos/${this.GITHUB_REPO}/releases/latest`, { cache: 'no-store' });
+                  if (res.ok) {
+                    const rel = await res.json();
+                    const asset = Array.isArray(rel.assets) ? rel.assets.find((a) => a.name && a.name.toLowerCase().endsWith('.apk')) : null;
+                    if (asset) {
+                      urlToFetch = asset.browser_download_url;
+                      this.apkAssetUrl = urlToFetch;
+                      this.latestRemoteVersion = (rel.tag_name || '').replace(/^v/i, '');
+                    }
+                  }
+                } catch (e) {}
+              }
+              urlToFetch = urlToFetch || fallbackUrl;
+              await Filesystem.downloadFile({
+                url: urlToFetch,
+                path: 'MiCoche-update.apk',
+                directory: 'CACHE'
+              });
+              localStorage.setItem(this.CACHED_APK_VER_KEY, this.latestRemoteVersion || this.CURRENT_VERSION);
+              this.updateShareApkSubtitle();
+              hasCachedApk = true;
+            }
+
+            if (hasCachedApk) {
+              const ver = localStorage.getItem(this.CACHED_APK_VER_KEY) || this.CURRENT_VERSION;
+              await NativeBridge.shareFile({
+                fileName: 'MiCoche-update.apk',
+                mimeType: 'application/vnd.android.package-archive',
+                title: `MiCoche v${ver} (APK)`,
+                text: `🚗 Te envío la app MiCoche (v${ver}). Abre el archivo APK para instalarla.`,
+                dialogTitle: 'Compartir MiCoche vía'
+              });
+              return;
+            }
+          } catch (err) {
+            console.warn('[UpdateService shareAppApk]', err);
+          } finally {
+            this.isSharingApk = false;
+            if (btnLabel) btnLabel.textContent = 'Compartir APK de MiCoche';
+          }
+
+          // Fallback si está offline sin caché
+          await NativeBridge.shareText({
+            title: 'MiCoche App',
+            text: `🚗 Descarga MiCoche (APK):`,
+            url: fallbackUrl,
+            dialogTitle: 'Compartir MiCoche vía'
+          });
+        }
+      };
+
+      // Asistente de Permisos al Instalar o Actualizar versión
+      const PermissionsService = {
+        PROMPTED_VER_KEY: 'micoche_perms_prompted_version',
+
+        async checkAndPromptOnInstall() {
+          if (!NativeBridge.isNative()) return;
+          const AppPermissions = NativeBridge.getPlugin('AppPermissions');
+          if (!AppPermissions || typeof AppPermissions.checkAllPermissions !== 'function') return;
+
+          try {
+            const status = await AppPermissions.checkAllPermissions();
+            if (status && status.allGranted) {
+              localStorage.setItem(this.PROMPTED_VER_KEY, UpdateService.CURRENT_VERSION);
+              return;
+            }
+            const lastPrompted = localStorage.getItem(this.PROMPTED_VER_KEY);
+            if (lastPrompted !== UpdateService.CURRENT_VERSION) {
+              this.renderStatus(status);
+              const modal = document.getElementById('modal-permissions');
+              if (modal) modal.classList.remove('hidden');
+            }
+          } catch (e) {}
+        },
+
+        renderStatus(status) {
+          const list = document.getElementById('permissions-status-list');
+          if (!list || !status) return;
+          const items = [
+            { key: 'location', label: 'Ubicación GPS precisa' },
+            { key: 'backgroundLocation', label: 'Ubicación en segundo plano ("Permitir siempre")' },
+            { key: 'notifications', label: 'Notificaciones de aparcamiento y alertas' },
+            { key: 'bluetooth', label: 'Bluetooth del coche' },
+            { key: 'microphone', label: 'Micrófono (dictado de notas)' },
+            { key: 'camera', label: 'Cámara (foto de plaza y ticket)' }
+          ];
+          list.innerHTML = items.map((it) => {
+            const ok = !!status[it.key];
+            const dot = ok ? 'bg-emerald-400' : 'bg-amber-400';
+            const badge = ok ? '<span class="text-emerald-400 font-bold">Activo</span>' : '<span class="text-amber-400 font-bold">Pendiente</span>';
+            return `<li class="flex items-center justify-between gap-2 py-1"><span class="flex items-center gap-2 text-slate-200"><span class="w-2 h-2 rounded-full ${dot} shrink-0"></span>${it.label}</span>${badge}</li>`;
+          }).join('');
+        },
+
+        async requestAllMissing() {
+          const AppPermissions = NativeBridge.getPlugin('AppPermissions');
+          if (!AppPermissions || typeof AppPermissions.requestMissingPermissions !== 'function') return;
+          try {
+            const status = await AppPermissions.requestMissingPermissions();
+            this.renderStatus(status);
+            localStorage.setItem(this.PROMPTED_VER_KEY, UpdateService.CURRENT_VERSION);
+            if (status && status.allGranted) {
+              UIManager.showToast('✅ Todos los permisos activados', 'success');
+              const modal = document.getElementById('modal-permissions');
+              if (modal) modal.classList.add('hidden');
+            } else {
+              UIManager.showToast('ℹ️ Revisa los permisos pendientes en Ajustes si alguno quedó denegado');
+            }
+          } catch (e) {
+            localStorage.setItem(this.PROMPTED_VER_KEY, UpdateService.CURRENT_VERSION);
+          }
         }
       };
 
       UpdateService.init();
+      setTimeout(() => PermissionsService.checkAndPromptOnInstall(), 900);
 
       const infoModal = document.getElementById('modal-info');
       document.getElementById('info-btn').addEventListener('click', () => {
@@ -3520,6 +3864,36 @@
         NativeBridge.hapticImpact('MEDIUM');
         UpdateService.downloadAndInstall();
       });
+      document.getElementById('btn-web-reload-update').addEventListener('click', () => {
+        NativeBridge.hapticImpact('MEDIUM');
+        UpdateService.reloadWebUpdate();
+      });
+      document.getElementById('btn-share-app-apk').addEventListener('click', () => {
+        NativeBridge.hapticImpact('LIGHT');
+        UpdateService.shareAppApk();
+      });
+      document.getElementById('btn-update-banner-action').addEventListener('click', () => {
+        NativeBridge.hapticImpact('MEDIUM');
+        UpdateService.triggerPrimaryUpdate();
+      });
+      document.getElementById('btn-update-banner-close').addEventListener('click', () => {
+        NativeBridge.hapticImpact('LIGHT');
+        UpdateService.hideUpdateBanner(true);
+      });
+
+      const permModal = document.getElementById('modal-permissions');
+      document.getElementById('close-perm-modal').addEventListener('click', () => {
+        localStorage.setItem(PermissionsService.PROMPTED_VER_KEY, UpdateService.CURRENT_VERSION);
+        permModal.classList.add('hidden');
+      });
+      document.getElementById('btn-skip-perms').addEventListener('click', () => {
+        localStorage.setItem(PermissionsService.PROMPTED_VER_KEY, UpdateService.CURRENT_VERSION);
+        permModal.classList.add('hidden');
+      });
+      document.getElementById('btn-grant-all-perms').addEventListener('click', () => {
+        NativeBridge.hapticImpact('MEDIUM');
+        PermissionsService.requestAllMissing();
+      });
 
       // Modal Auto-Aparcamiento Bluetooth
       const btModal = document.getElementById('modal-bluetooth');
@@ -3537,6 +3911,7 @@
       // Exponer servicios para simulaciones y depuración
       window.NativeBridge = NativeBridge;
       window.UpdateService = UpdateService;
+      window.PermissionsService = PermissionsService;
       window.NotificationService = NotificationService;
       window.VoiceNoteService = VoiceNoteService;
       window.OfflineMapService = OfflineMapService;
