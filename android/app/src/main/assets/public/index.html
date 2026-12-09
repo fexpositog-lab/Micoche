@@ -372,8 +372,8 @@
         </div>
         <div class="flex items-center gap-1.5 shrink-0">
           <button id="btn-bluetooth-config" type="button" aria-label="Configurar aparcamiento automático por Bluetooth" class="px-2.5 py-1.5 rounded-xl bg-slate-800 text-xs font-semibold text-slate-300 hover:text-white border border-white/5 active:scale-95 transition-all flex items-center gap-1.5">
-            <span id="bt-status-dot" class="w-2 h-2 rounded-full bg-slate-500"></span>
-            <span id="bt-btn-label">Auto-BT</span>
+            <span id="bt-status-dot" class="w-2 h-2 rounded-full bg-red-500"></span>
+            <span id="bt-btn-label">BT-Desactivado</span>
           </button>
           <button id="btn-history" type="button" aria-label="Ver historial de plazas" class="px-3 py-1.5 rounded-xl bg-slate-800 text-xs font-semibold text-slate-300 hover:text-white border border-white/5 active:scale-95 transition-all flex items-center gap-1.5">
             <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
@@ -589,7 +589,7 @@
           <img src="./icons/icon-192.png" alt="MiCoche" width="28" height="28" class="w-7 h-7 rounded-lg shadow-sm" />
           <div>
             <h3 id="info-modal-title" class="text-base font-bold text-slate-100 leading-tight">MiCoche · Actualizaciones</h3>
-            <span id="app-installed-badge" class="text-[11px] font-medium text-slate-400">Versión instalada v1.3.3</span>
+            <span id="app-installed-badge" class="text-[11px] font-medium text-slate-400">Versión instalada v1.4.1</span>
           </div>
         </div>
         <button id="close-info-modal" type="button" aria-label="Cerrar información" class="text-slate-400 hover:text-white p-2 rounded-xl transition-colors">
@@ -1352,8 +1352,7 @@
         if (!NativeBridge.isNative() || !CarBluetooth) return;
 
         try {
-          const status = await CarBluetooth.getStatus();
-          this.updateStatusUI(status.enabled, status.name);
+          await this.refreshStatus();
 
           if (typeof CarBluetooth.addListener === 'function') {
             CarBluetooth.addListener('carAutoParked', (spot) => {
@@ -1373,24 +1372,50 @@
                 true // Cerrar app para no gastar batería
               );
             });
+
+            CarBluetooth.addListener('btConnectionState', (state) => {
+              this.updateStatusUI(true, state?.name || this.lastDeviceName || 'Coche', !!(state && state.connected));
+            });
           }
         } catch (e) {}
       },
 
-      updateStatusUI(enabled, deviceName) {
+      lastDeviceName: '',
+
+      async refreshStatus() {
+        const CarBluetooth = NativeBridge.getPlugin('CarBluetooth');
+        if (!NativeBridge.isNative() || !CarBluetooth) return;
+        try {
+          const status = await CarBluetooth.getStatus();
+          this.lastDeviceName = status.name || '';
+          this.updateStatusUI(!!status.enabled, status.name, !!status.connected);
+        } catch (e) {}
+      },
+
+      updateStatusUI(enabled, deviceName, connected = false) {
         const dot = document.getElementById('bt-status-dot');
         const label = document.getElementById('bt-btn-label');
         const banner = document.getElementById('bt-active-banner');
         const activeName = document.getElementById('bt-active-name');
 
         if (enabled && deviceName) {
-          if (dot) dot.className = 'w-2 h-2 rounded-full bg-blue-400 animate-pulse';
-          if (label) label.textContent = 'BT Activo';
+          this.lastDeviceName = deviceName;
+          if (connected) {
+            // Verde: manos libres conectado al móvil ahora mismo
+            if (dot) dot.className = 'w-2 h-2 rounded-full bg-emerald-400 animate-pulse';
+            if (label) label.textContent = 'BT-Conectado';
+          } else {
+            // Naranja: Auto-BT activado escuchando, coche desconectado
+            if (dot) dot.className = 'w-2 h-2 rounded-full bg-amber-400';
+            if (label) label.textContent = 'BT-Desconectado';
+          }
           if (banner) banner.classList.remove('hidden');
-          if (activeName) activeName.textContent = deviceName;
+          if (activeName) activeName.textContent = connected ? `${deviceName} (Conectado)` : `${deviceName} (En espera)`;
         } else {
-          if (dot) dot.className = 'w-2 h-2 rounded-full bg-slate-500';
-          if (label) label.textContent = 'Auto-BT';
+          // Rojo: desactivado
+          this.lastDeviceName = '';
+          if (dot) dot.className = 'w-2 h-2 rounded-full bg-red-500';
+          if (label) label.textContent = 'BT-Desactivado';
           if (banner) banner.classList.add('hidden');
         }
       },
@@ -1472,7 +1497,7 @@
             row.addEventListener('click', async () => {
               try {
                 await CarBluetooth.enableAutoParking({ address: dev.address, name: dev.name || 'Coche' });
-                this.updateStatusUI(true, dev.name || 'Coche');
+                await this.refreshStatus();
                 NativeBridge.hapticNotification('SUCCESS');
                 UIManager.showToast(`✅ Auto-aparcamiento activado para ${dev.name || 'tu coche'}`);
                 modal.classList.add('hidden');
@@ -2981,6 +3006,7 @@
 
       document.addEventListener('visibilitychange', async () => {
         if (document.visibilityState === 'visible') {
+          BluetoothService.refreshStatus();
           if (NativeBridge.isNative()) {
             await StorageManager.initPreferences();
             const latestSpot = StorageManager.getActiveSpot();
@@ -3295,7 +3321,7 @@
 
       // Modal Información, Actualizaciones y Desarrollador
       const UpdateService = {
-        CURRENT_VERSION: '1.4.0',
+        CURRENT_VERSION: '1.4.1',
         GITHUB_REPO: 'fexpositog-lab/Micoche',
         LAST_CHECK_KEY: 'micoche_last_update_check',
         CACHED_APK_VER_KEY: 'micoche_cached_apk_version',

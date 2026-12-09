@@ -46,6 +46,7 @@ public class CarBluetoothPlugin extends Plugin {
 
     private BroadcastReceiver autoParkedReceiver;
     private BroadcastReceiver autoRecoveredReceiver;
+    private BroadcastReceiver btStateReceiver;
 
     @Override
     public void load() {
@@ -74,16 +75,39 @@ public class CarBluetoothPlugin extends Plugin {
             }
         };
 
+        btStateReceiver = new BroadcastReceiver() {
+            @Override
+            public void onReceive(Context context, Intent intent) {
+                if (intent == null) return;
+                JSObject ret = new JSObject();
+                ret.put("connected", intent.getBooleanExtra("connected", false));
+                ret.put("name", intent.getStringExtra("name"));
+                notifyListeners("btConnectionState", ret);
+            }
+        };
+
         IntentFilter filterParked = new IntentFilter(CarBluetoothService.ACTION_AUTO_PARKED);
         IntentFilter filterRecovered = new IntentFilter(CarBluetoothService.ACTION_AUTO_RECOVERED);
+        IntentFilter filterBtState = new IntentFilter(CarBluetoothService.ACTION_BT_CONNECTION_STATE);
 
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
             getContext().registerReceiver(autoParkedReceiver, filterParked, Context.RECEIVER_NOT_EXPORTED);
             getContext().registerReceiver(autoRecoveredReceiver, filterRecovered, Context.RECEIVER_NOT_EXPORTED);
+            getContext().registerReceiver(btStateReceiver, filterBtState, Context.RECEIVER_NOT_EXPORTED);
         } else {
             getContext().registerReceiver(autoParkedReceiver, filterParked);
             getContext().registerReceiver(autoRecoveredReceiver, filterRecovered);
+            getContext().registerReceiver(btStateReceiver, filterBtState);
         }
+
+        // Asegurar que CarBluetoothService arranca automáticamente si Auto-BT estaba habilitado
+        try {
+            SharedPreferences prefs = getContext().getSharedPreferences(CarBluetoothService.PREFS_NAME, Context.MODE_PRIVATE);
+            if (prefs.getBoolean(CarBluetoothService.KEY_ENABLED, false)) {
+                Intent serviceIntent = new Intent(getContext(), CarBluetoothService.class);
+                ContextCompat.startForegroundService(getContext(), serviceIntent);
+            }
+        } catch (Exception ignored) {}
     }
 
     @Override
@@ -95,6 +119,10 @@ public class CarBluetoothPlugin extends Plugin {
         if (autoRecoveredReceiver != null) {
             try { getContext().unregisterReceiver(autoRecoveredReceiver); } catch (Exception ignored) {}
             autoRecoveredReceiver = null;
+        }
+        if (btStateReceiver != null) {
+            try { getContext().unregisterReceiver(btStateReceiver); } catch (Exception ignored) {}
+            btStateReceiver = null;
         }
     }
 
@@ -195,10 +223,16 @@ public class CarBluetoothPlugin extends Plugin {
     @PluginMethod
     public void getStatus(PluginCall call) {
         SharedPreferences prefs = getContext().getSharedPreferences(CarBluetoothService.PREFS_NAME, Context.MODE_PRIVATE);
+        boolean enabled = prefs.getBoolean(CarBluetoothService.KEY_ENABLED, false);
+        String address = prefs.getString(CarBluetoothService.KEY_MAC, "");
+        String name = prefs.getString(CarBluetoothService.KEY_NAME, "");
+        boolean connected = enabled && CarBluetoothService.isTargetDeviceConnected(getContext(), address);
+
         JSObject ret = new JSObject();
-        ret.put("enabled", prefs.getBoolean(CarBluetoothService.KEY_ENABLED, false));
-        ret.put("address", prefs.getString(CarBluetoothService.KEY_MAC, ""));
-        ret.put("name", prefs.getString(CarBluetoothService.KEY_NAME, ""));
+        ret.put("enabled", enabled);
+        ret.put("address", address);
+        ret.put("name", name);
+        ret.put("connected", connected);
         call.resolve(ret);
     }
 
