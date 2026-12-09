@@ -589,7 +589,7 @@
           <img src="./icons/icon-192.png" alt="MiCoche" width="28" height="28" class="w-7 h-7 rounded-lg shadow-sm" />
           <div>
             <h3 id="info-modal-title" class="text-base font-bold text-slate-100 leading-tight">MiCoche · Actualizaciones</h3>
-            <span id="app-installed-badge" class="text-[11px] font-medium text-slate-400">Versión instalada v1.4.1</span>
+            <span id="app-installed-badge" class="text-[11px] font-medium text-slate-400">Versión instalada v1.4.2</span>
           </div>
         </div>
         <button id="close-info-modal" type="button" aria-label="Cerrar información" class="text-slate-400 hover:text-white p-2 rounded-xl transition-colors">
@@ -1785,19 +1785,25 @@
       async initPreferences() {
         const Preferences = NativeBridge.getPlugin('Preferences');
         if (!NativeBridge.isNative() || !Preferences) return;
+        const migrated = localStorage.getItem('micoche_prefs_migrated') === '1';
         for (const key of this.PREF_KEYS) {
           try {
             const { value } = await Preferences.get({ key });
             if (value !== null && value !== undefined) {
               localStorage.setItem(key, value);
-            } else {
+            } else if (!migrated) {
+              // Solo migrar desde localStorage en la primera ejecución si Preferences está vacío
               const localVal = localStorage.getItem(key);
               if (localVal !== null) {
                 await Preferences.set({ key, value: localVal });
               }
+            } else {
+              // Si ya estaba migrado y Preferences es null (ej. liberado en segundo plano), limpiar localStorage
+              localStorage.removeItem(key);
             }
           } catch (e) {}
         }
+        localStorage.setItem('micoche_prefs_migrated', '1');
       },
 
       setPref(key, value) {
@@ -3321,7 +3327,7 @@
 
       // Modal Información, Actualizaciones y Desarrollador
       const UpdateService = {
-        CURRENT_VERSION: '1.4.1',
+        CURRENT_VERSION: '1.4.2',
         GITHUB_REPO: 'fexpositog-lab/Micoche',
         LAST_CHECK_KEY: 'micoche_last_update_check',
         CACHED_APK_VER_KEY: 'micoche_cached_apk_version',
