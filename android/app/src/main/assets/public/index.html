@@ -134,7 +134,8 @@
       border-color: #E2E8F0 !important;
     }
     body.theme-light #panel-state-1,
-    body.theme-light #panel-state-2 {
+    body.theme-light #panel-state-2,
+    body.theme-light #update-available-banner {
       background-color: rgba(255, 255, 255, 0.96) !important;
       border-color: rgba(0, 0, 0, 0.08) !important;
       box-shadow: 0 20px 35px -5px rgba(0, 0, 0, 0.12), 0 10px 15px -5px rgba(0, 0, 0, 0.06) !important;
@@ -173,10 +174,14 @@
     body.theme-light #modal-meter > div,
     body.theme-light #modal-history > div,
     body.theme-light #modal-info > div,
-    body.theme-light #modal-bluetooth > div {
+    body.theme-light #modal-bluetooth > div,
+    body.theme-light #modal-permissions > div {
       background-color: #FFFFFF !important;
       border-color: #E2E8F0 !important;
       color: #0F172A !important;
+    }
+    body.theme-light #modal-permissions .text-amber-300\/90 {
+      color: #B45309 !important;
     }
     body.theme-light #modal-info .border-white\/5,
     body.theme-light #modal-info .border-white\/10 {
@@ -589,7 +594,7 @@
           <img src="./icons/icon-192.png" alt="MiCoche" width="28" height="28" class="w-7 h-7 rounded-lg shadow-sm" />
           <div>
             <h3 id="info-modal-title" class="text-base font-bold text-slate-100 leading-tight">MiCoche · Actualizaciones</h3>
-            <span id="app-installed-badge" class="text-[11px] font-medium text-slate-400">Versión instalada v1.4.2</span>
+            <span id="app-installed-badge" class="text-[11px] font-medium text-slate-400">Versión instalada v1.4.3</span>
           </div>
         </div>
         <button id="close-info-modal" type="button" aria-label="Cerrar información" class="text-slate-400 hover:text-white p-2 rounded-xl transition-colors">
@@ -3327,7 +3332,7 @@
 
       // Modal Información, Actualizaciones y Desarrollador
       const UpdateService = {
-        CURRENT_VERSION: '1.4.2',
+        CURRENT_VERSION: '1.4.3',
         GITHUB_REPO: 'fexpositog-lab/Micoche',
         LAST_CHECK_KEY: 'micoche_last_update_check',
         CACHED_APK_VER_KEY: 'micoche_cached_apk_version',
