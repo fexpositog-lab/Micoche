@@ -30,5 +30,6 @@ public class BootReceiver extends BroadcastReceiver {
         } catch (Exception ignored) {}
 
         ParkingMonitorService.startIfSpotActive(context);
+        NoBtAutoParkService.startIfEnabled(context);
     }
 }

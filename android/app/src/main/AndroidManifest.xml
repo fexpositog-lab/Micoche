@@ -36,6 +36,19 @@
             android:foregroundServiceType="location"
         />
 
+        <service
+            android:name=".NoBtAutoParkService"
+            android:enabled="true"
+            android:exported="false"
+            android:foregroundServiceType="location"
+        />
+
+        <receiver
+            android:name=".NoBtActionReceiver"
+            android:enabled="true"
+            android:exported="false"
+        />
+
         <receiver
             android:name=".BootReceiver"
             android:enabled="true"

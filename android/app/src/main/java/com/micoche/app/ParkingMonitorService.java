@@ -225,14 +225,20 @@ public class ParkingMonitorService extends Service {
         }
 
         // Detección de vehículo en marcha (>= 20 km/h = 5.5 m/s)
+        // Solo liberar por velocidad si el usuario está en la zona de salida del coche (<= 200m)
+        // o si previamente se acercó al vehículo (carArrivalDetected). Evita falsos positivos
+        // al viajar en tranvía/bus/tren a kilómetros del coche aparcado.
         if (elapsedMs > 15000L && dist > 35f && hasReliableAccuracy) {
-            if (effectiveSpeed >= 5.5f) {
+            boolean nearCarOrReturned = carArrivalDetected || dist <= 200f;
+            if (!nearCarOrReturned) {
+                speedConsecutiveCount = 0;
+            } else if (effectiveSpeed >= 5.5f) {
                 speedConsecutiveCount++;
             } else if (effectiveSpeed >= 0f && effectiveSpeed < 4.0f) {
                 speedConsecutiveCount = 0;
             }
 
-            if (speedConsecutiveCount >= 2 || (carArrivalDetected && dist > 200f)) {
+            if ((nearCarOrReturned && speedConsecutiveCount >= 2) || (carArrivalDetected && dist > 200f)) {
                 releaseSpotFromBackground(spot);
             }
         }
@@ -253,6 +259,7 @@ public class ParkingMonitorService extends Service {
         } catch (Exception ignored) {}
 
         stopLocationUpdates();
+        NoBtAutoParkService.startIfEnabled(this);
         stopSelf();
     }
 
