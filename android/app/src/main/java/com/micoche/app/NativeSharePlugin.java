@@ -84,4 +84,46 @@ public class NativeSharePlugin extends Plugin {
             call.reject("Error al compartir archivo APK: " + e.getMessage(), e);
         }
     }
+
+    @PluginMethod
+    public void shareLogEmail(PluginCall call) {
+        String fileName = call.getString("fileName", "micoche-log.txt");
+        String content = call.getString("content", "");
+        String emailTo = call.getString("email", "srindetic@gmail.com");
+        String subject = call.getString("subject", "MiCoche");
+        String body = call.getString("body", "Adjunto registro de diagnóstico de MiCoche.");
+
+        try {
+            File targetFile = new File(getContext().getCacheDir(), fileName);
+            try (java.io.FileOutputStream fos = new java.io.FileOutputStream(targetFile, false)) {
+                fos.write(content.getBytes(java.nio.charset.StandardCharsets.UTF_8));
+            }
+
+            Uri contentUri = FileProvider.getUriForFile(
+                getContext(),
+                getContext().getPackageName() + ".fileprovider",
+                targetFile
+            );
+
+            Intent shareIntent = new Intent(Intent.ACTION_SEND);
+            shareIntent.setType("text/plain");
+            shareIntent.putExtra(Intent.EXTRA_EMAIL, new String[]{emailTo});
+            shareIntent.putExtra(Intent.EXTRA_SUBJECT, subject);
+            shareIntent.putExtra(Intent.EXTRA_TEXT, body);
+            shareIntent.putExtra(Intent.EXTRA_STREAM, contentUri);
+            shareIntent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+
+            Intent chooser = Intent.createChooser(shareIntent, "Enviar Log a " + emailTo);
+            chooser.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+            chooser.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+            getContext().startActivity(chooser);
+
+            JSObject ret = new JSObject();
+            ret.put("completed", true);
+            ret.put("size", targetFile.length());
+            call.resolve(ret);
+        } catch (Exception e) {
+            call.reject("Error al enviar log: " + e.getMessage(), e);
+        }
+    }
 }

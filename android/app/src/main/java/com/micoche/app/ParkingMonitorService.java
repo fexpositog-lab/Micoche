@@ -84,10 +84,12 @@ public class ParkingMonitorService extends Service {
     public int onStartCommand(Intent intent, int flags, int startId) {
         JSONObject spot = readActiveSpot();
         if (spot == null) {
+            AppLogger.log(this, "ParkingMonitor", "onStartCommand: sin plaza activa, deteniendo");
             stopLocationUpdates();
             stopSelf();
             return START_NOT_STICKY;
         }
+        AppLogger.log(this, "ParkingMonitor", "Servicio iniciado para plaza activa");
 
         long spotTs = spot.optLong("timestamp", 0L);
         if (spotTs != trackedSpotTimestamp) {
@@ -231,14 +233,25 @@ public class ParkingMonitorService extends Service {
         if (elapsedMs > 15000L && dist > 35f && hasReliableAccuracy) {
             boolean nearCarOrReturned = carArrivalDetected || dist <= 200f;
             if (!nearCarOrReturned) {
+                if (speedConsecutiveCount > 0 || effectiveSpeed >= 5.5f) {
+                    AppLogger.log(this, "ParkingMonitor", String.format(java.util.Locale.US,
+                        "Velocidad ignorada fuera de zona (>200m): dist=%.0fm speed=%.1fm/s acc=%.0fm",
+                        dist, effectiveSpeed, accuracy));
+                }
                 speedConsecutiveCount = 0;
             } else if (effectiveSpeed >= 5.5f) {
                 speedConsecutiveCount++;
+                AppLogger.log(this, "ParkingMonitor", String.format(java.util.Locale.US,
+                    "Lectura conducción #%d: dist=%.0fm speed=%.1fm/s acc=%.0fm arrival=%s",
+                    speedConsecutiveCount, dist, effectiveSpeed, accuracy, String.valueOf(carArrivalDetected)));
             } else if (effectiveSpeed >= 0f && effectiveSpeed < 4.0f) {
                 speedConsecutiveCount = 0;
             }
 
             if ((nearCarOrReturned && speedConsecutiveCount >= 2) || (carArrivalDetected && dist > 200f)) {
+                AppLogger.log(this, "ParkingMonitor", String.format(java.util.Locale.US,
+                    "Liberando plaza en segundo plano: dist=%.0fm speed=%.1fm/s count=%d arrival=%s",
+                    dist, effectiveSpeed, speedConsecutiveCount, String.valueOf(carArrivalDetected)));
                 releaseSpotFromBackground(spot);
             }
         }

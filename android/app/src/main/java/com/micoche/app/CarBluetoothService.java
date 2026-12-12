@@ -186,6 +186,7 @@ public class CarBluetoothService extends Service {
 
     private void onTargetConnected(String targetName) {
         long now = System.currentTimeMillis();
+        AppLogger.log(this, "CarBT", "BT conectado: " + targetName);
         setConnectionState(true, targetName, true);
         startCarLocationBuffer();
         startConnectionPolling();
@@ -198,6 +199,7 @@ public class CarBluetoothService extends Service {
 
     private void onTargetDisconnected(String targetName) {
         long now = System.currentTimeMillis();
+        AppLogger.log(this, "CarBT", "BT desconectado: " + targetName);
         setConnectionState(false, targetName, true);
         stopConnectionPolling();
         stopCarLocationBuffer();
@@ -251,6 +253,7 @@ public class CarBluetoothService extends Service {
                 }
 
                 if (!isTargetDeviceConnected(targetMac)) {
+                    AppLogger.log(CarBluetoothService.this, "CarBT", "Polling 15s detectó desconexión de " + targetName);
                     onTargetDisconnected(targetName);
                     return;
                 }
@@ -525,6 +528,10 @@ public class CarBluetoothService extends Service {
             SharedPreferences capPrefs = getSharedPreferences("CapacitorStorage", MODE_PRIVATE);
             capPrefs.edit().putString("micoche_active_spot", spot.toString()).apply();
 
+            AppLogger.log(this, "CarBT", String.format(java.util.Locale.US,
+                "Plaza guardada vía BT (%s) acc=%.0fm provider=%s",
+                deviceName, loc.hasAccuracy() ? loc.getAccuracy() : -1f, String.valueOf(loc.getProvider())));
+
             showParkedNotification(deviceName);
             ParkingMonitorService.startIfSpotActive(this);
 
@@ -548,6 +555,7 @@ public class CarBluetoothService extends Service {
             capPrefs.edit().remove("micoche_active_spot").apply();
 
             ParkingMonitorService.stopMonitoring(this);
+            AppLogger.log(this, "CarBT", "Plaza liberada por reconexión BT (" + deviceName + ")");
             showRecoveredNotification("Bluetooth reconectado (" + deviceName + ")");
 
             Intent broadcast = new Intent(ACTION_AUTO_RECOVERED);

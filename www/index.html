@@ -193,6 +193,12 @@
     body.theme-light #modal-info .text-emerald-400 {
       color: #059669 !important;
     }
+    body.theme-light #btn-share-app-apk,
+    body.theme-light #btn-send-log {
+      background-color: #F1F5F9 !important;
+      border-color: #CBD5E1 !important;
+      color: #0F172A !important;
+    }
     /* Toast animado */
     .toast-anim {
       animation: toast-in 0.3s cubic-bezier(0.16, 1, 0.3, 1) forwards;
@@ -594,11 +600,31 @@
           <img src="./icons/icon-192.png" alt="MiCoche" width="28" height="28" class="w-7 h-7 rounded-lg shadow-sm" />
           <div>
             <h3 id="info-modal-title" class="text-base font-bold text-slate-100 leading-tight">MiCoche · Actualizaciones</h3>
-            <span id="app-installed-badge" class="text-[11px] font-medium text-slate-400">Versión instalada v1.4.4</span>
+            <span id="app-installed-badge" class="text-[11px] font-medium text-slate-400">Versión instalada v1.4.5</span>
           </div>
         </div>
         <button id="close-info-modal" type="button" aria-label="Cerrar información" class="text-slate-400 hover:text-white p-2 rounded-xl transition-colors">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+        </button>
+      </div>
+
+      <!-- Fila superior compacta: Compartir APP + Enviar Log (estilo 3d-track) -->
+      <div class="grid grid-cols-2 gap-3 shrink-0">
+        <button id="btn-share-app-apk" type="button" aria-label="Compartir aplicación MiCoche" class="relative overflow-hidden min-h-[56px] rounded-2xl bg-slate-950 hover:bg-slate-800 border border-white/10 px-2.5 sm:px-4 py-3 flex items-center justify-center gap-1.5 sm:gap-2 text-xs sm:text-sm font-bold text-slate-100 shadow-md active:scale-[0.98] transition-all min-w-0">
+          <svg class="w-4 h-4 sm:w-5 sm:h-5 text-emerald-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z" />
+          </svg>
+          <span id="btn-share-app-apk-label" class="tabular-nums truncate">Compartir APP</span>
+          <span id="share-apk-progress-wrap" class="hidden absolute bottom-0 left-0 right-0 h-1 bg-slate-800 overflow-hidden">
+            <span id="share-apk-progress-bar" class="block h-full bg-emerald-400 transition-all duration-150" style="width: 0%"></span>
+          </span>
+        </button>
+
+        <button id="btn-send-log" type="button" aria-label="Enviar registro de errores y actividad" class="min-h-[56px] rounded-2xl bg-slate-950 hover:bg-slate-800 border border-white/10 px-2.5 sm:px-4 py-3 flex items-center justify-center gap-1.5 sm:gap-2 text-xs sm:text-sm font-bold text-slate-100 shadow-md active:scale-[0.98] transition-all min-w-0">
+          <svg class="w-4 h-4 sm:w-5 sm:h-5 text-amber-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+          </svg>
+          <span id="btn-send-log-label" class="truncate">Enviar Log</span>
         </button>
       </div>
 
@@ -658,29 +684,6 @@
             <span>Descargar la App Android (APK)</span>
           </a>
         </div>
-      </div>
-
-      <!-- Bloque 1b: Tarjeta Compartir MiCoche (APK directo) -->
-      <div class="p-4 rounded-2xl bg-slate-950 border border-emerald-500/20 flex flex-col gap-3">
-        <div class="flex items-center justify-between gap-2">
-          <div class="flex items-center gap-2.5 min-w-0">
-            <div class="w-9 h-9 rounded-xl bg-emerald-500/15 text-emerald-400 flex items-center justify-center shrink-0">
-              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z" />
-              </svg>
-            </div>
-            <div class="min-w-0">
-              <h4 class="text-sm font-bold text-slate-100 leading-tight">Compartir MiCoche</h4>
-              <p id="share-apk-subtitle" class="text-[11px] text-slate-400 truncate">Envía el APK más reciente por WhatsApp, Telegram...</p>
-            </div>
-          </div>
-        </div>
-        <button id="btn-share-app-apk" type="button" class="w-full min-h-[56px] px-4 py-3 rounded-2xl bg-slate-800 hover:bg-slate-700 border border-white/10 text-slate-100 font-bold text-sm flex items-center justify-center gap-2 active:scale-[0.98] transition-all">
-          <svg class="w-5 h-5 text-emerald-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8" />
-          </svg>
-          <span id="btn-share-app-apk-label">Compartir APK de MiCoche</span>
-        </button>
       </div>
 
       <!-- Bloque 2: Log de Cambios (Novedades) -->
@@ -2735,9 +2738,13 @@
           const nearCarOrReturned = AppState.carArrivalDetected || dist <= 200;
 
           if (!nearCarOrReturned) {
+            if (AppState.speedConsecutiveCount > 0 || isDrivingSpeed) {
+              if (window.LogService) LogService.log('DepartureJS', `Velocidad ignorada (>200m sin cercanía): dist=${Math.round(dist)}m speed=${speed !== null ? speed.toFixed(1) : 'null'}m/s acc=${accuracy ?? 'null'}m`);
+            }
             AppState.speedConsecutiveCount = 0;
           } else if (isDrivingSpeed) {
             AppState.speedConsecutiveCount = (AppState.speedConsecutiveCount || 0) + 1;
+            if (window.LogService) LogService.log('DepartureJS', `Conducción #${AppState.speedConsecutiveCount}: dist=${Math.round(dist)}m speed=${speed.toFixed(1)}m/s acc=${accuracy ?? 'null'}m`);
           } else if (speed !== null && speed < 4.0) {
             AppState.speedConsecutiveCount = 0;
           }
@@ -2754,6 +2761,7 @@
 
       releaseCurrentSpot(toastMsg = 'Plaza liberada', autoExit = false) {
         if (!AppState.activeSpot) return;
+        if (window.LogService) LogService.log('ParkingJS', `Plaza liberada: ${toastMsg}`);
 
         NativeBridge.hapticNotification('SUCCESS');
         NotificationService.cancelMeterAlerts();
@@ -3398,7 +3406,7 @@
 
       // Modal Información, Actualizaciones y Desarrollador
       const UpdateService = {
-        CURRENT_VERSION: '1.4.4',
+        CURRENT_VERSION: '1.4.5',
         GITHUB_REPO: 'fexpositog-lab/Micoche',
         LAST_CHECK_KEY: 'micoche_last_update_check',
         CACHED_APK_VER_KEY: 'micoche_cached_apk_version',
@@ -3816,6 +3824,8 @@
 
           this.isSharingApk = true;
           const Filesystem = NativeBridge.getPlugin('Filesystem');
+          const progressWrap = document.getElementById('share-apk-progress-wrap');
+          const progressBar = document.getElementById('share-apk-progress-bar');
           let hasCachedApk = false;
 
           try {
@@ -3829,7 +3839,9 @@
             }
 
             if (!hasCachedApk && Filesystem && typeof Filesystem.downloadFile === 'function') {
-              if (btnLabel) btnLabel.textContent = 'Descargando APK para compartir...';
+              if (btnLabel) btnLabel.textContent = 'Descargando...';
+              if (progressWrap) progressWrap.classList.remove('hidden');
+              if (progressBar) progressBar.style.width = '45%';
               let urlToFetch = this.apkAssetUrl;
               if (!urlToFetch) {
                 try {
@@ -3851,6 +3863,7 @@
                 path: 'MiCoche-update.apk',
                 directory: 'CACHE'
               });
+              if (progressBar) progressBar.style.width = '100%';
               localStorage.setItem(this.CACHED_APK_VER_KEY, this.latestRemoteVersion || this.CURRENT_VERSION);
               this.updateShareApkSubtitle();
               hasCachedApk = true;
@@ -3869,9 +3882,12 @@
             }
           } catch (err) {
             console.warn('[UpdateService shareAppApk]', err);
+            if (window.LogService) LogService.log('ShareAPK', `Error al compartir APK: ${err && err.message ? err.message : err}`);
           } finally {
             this.isSharingApk = false;
-            if (btnLabel) btnLabel.textContent = 'Compartir APK de MiCoche';
+            if (progressWrap) progressWrap.classList.add('hidden');
+            if (progressBar) progressBar.style.width = '0%';
+            if (btnLabel) btnLabel.textContent = 'Compartir APP';
           }
 
           // Fallback si está offline sin caché
@@ -4008,6 +4024,140 @@
         btnToggleNoBt.addEventListener('click', () => BluetoothService.toggleNoBtAutoPark());
       }
 
+      // Servicio de Diagnóstico y Log (15 días de retención, sin coordenadas exactas)
+      const LogService = {
+        STORAGE_KEY: 'micoche_web_logs',
+        RETENTION_MS: 15 * 24 * 60 * 60 * 1000,
+        MAX_ENTRIES: 600,
+        isSending: false,
+
+        init() {
+          window.addEventListener('error', (ev) => {
+            this.log('JS_ERROR', `${ev.message || 'Error'} (${ev.filename || ''}:${ev.lineno || 0})`);
+          });
+          window.addEventListener('unhandledrejection', (ev) => {
+            const reason = ev && ev.reason ? (ev.reason.message || String(ev.reason)) : 'Promise rejection';
+            this.log('PROMISE_ERR', reason);
+          });
+          const origError = console.error;
+          console.error = (...args) => {
+            try {
+              const txt = args.map((a) => (typeof a === 'object' ? (a && a.message ? a.message : JSON.stringify(a)) : String(a))).join(' ');
+              this.log('CONSOLE_ERR', txt);
+            } catch (e) {}
+            origError.apply(console, args);
+          };
+          this.log('App', `Iniciada v${UpdateService.CURRENT_VERSION} (${NativeBridge.isNative() ? 'Android APK' : 'Web PWA'})`);
+        },
+
+        _loadPruned() {
+          try {
+            const raw = localStorage.getItem(this.STORAGE_KEY);
+            const arr = raw ? JSON.parse(raw) : [];
+            if (!Array.isArray(arr)) return [];
+            const cutoff = Date.now() - this.RETENTION_MS;
+            return arr.filter((item) => item && typeof item.ts === 'number' && item.ts >= cutoff).slice(-this.MAX_ENTRIES);
+          } catch (e) {
+            return [];
+          }
+        },
+
+        log(tag, msg) {
+          try {
+            const entries = this._loadPruned();
+            const now = new Date();
+            const pad = (n) => String(n).padStart(2, '0');
+            const stamp = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())} ${pad(now.getHours())}:${pad(now.getMinutes())}:${pad(now.getSeconds())}`;
+            const safeMsg = String(msg || '').replace(/[\r\n]+/g, ' ').slice(0, 320);
+            entries.push({ ts: now.getTime(), t: stamp, tag, msg: safeMsg });
+            const trimmed = entries.slice(-this.MAX_ENTRIES);
+            localStorage.setItem(this.STORAGE_KEY, JSON.stringify(trimmed));
+          } catch (e) {}
+        },
+
+        async sendLogEmail() {
+          if (this.isSending) return;
+          this.isSending = true;
+          const label = document.getElementById('btn-send-log-label');
+          if (label) label.textContent = 'Preparando...';
+
+          try {
+            let nativeLogs = '(Modo Web sin servicio nativo)';
+            let deviceInfo = navigator.userAgent || 'Web';
+            const ParkingMonitor = NativeBridge.getPlugin('ParkingMonitor');
+            if (NativeBridge.isNative() && ParkingMonitor && typeof ParkingMonitor.getDiagnosticLog === 'function') {
+              try {
+                const res = await ParkingMonitor.getDiagnosticLog();
+                nativeLogs = (res && res.nativeLogs) ? res.nativeLogs : '(Sin eventos nativos)';
+                deviceInfo = `${res.deviceModel || 'Android'} | SDK ${res.sdkInt || '?'}`;
+              } catch (e) {
+                nativeLogs = `(Error leyendo log nativo: ${e.message || e})`;
+              }
+            }
+
+            const webEntries = this._loadPruned();
+            const webText = webEntries.length
+              ? webEntries.map((e) => `${e.t}|[${e.tag}] ${e.msg}`).join('\n')
+              : '(Sin eventos web en los últimos 15 días)';
+
+            const now = new Date();
+            const pad = (n) => String(n).padStart(2, '0');
+            const fileStamp = `${now.getFullYear()}${pad(now.getMonth() + 1)}${pad(now.getDate())}-${pad(now.getHours())}${pad(now.getMinutes())}`;
+            const fileName = `micoche-log-${fileStamp}.txt`;
+
+            const header = [
+              '=== MiCoche Diagnóstico (15 días) ===',
+              `Versión: v${UpdateService.CURRENT_VERSION}`,
+              `Fecha exportación: ${now.toISOString()}`,
+              `Dispositivo: ${deviceInfo}`,
+              `Plaza activa guardada: ${AppState.activeSpot ? 'Sí (coordenadas ocultas por privacidad)' : 'No'}`,
+              `Última precisión GPS: ${AppState.userAccuracy != null ? Math.round(AppState.userAccuracy) + 'm' : 'N/A'}`,
+              `Última velocidad: ${AppState.userSpeed != null ? AppState.userSpeed.toFixed(1) + 'm/s' : 'N/A'}`,
+              ''
+            ].join('\n');
+
+            const fullReport = `${header}\n=== LOG NATIVO ANDROID ===\n${nativeLogs}\n\n=== LOG WEB ===\n${webText}\n`;
+
+            const NativeShare = NativeBridge.getPlugin('NativeShare');
+            if (NativeBridge.isNative() && NativeShare && typeof NativeShare.shareLogEmail === 'function') {
+              await NativeShare.shareLogEmail({
+                fileName,
+                content: fullReport,
+                email: 'srindetic@gmail.com',
+                subject: 'MiCoche',
+                body: `Adjunto registro de diagnóstico MiCoche v${UpdateService.CURRENT_VERSION} (últimos 15 días, coordenadas ocultas).`
+              });
+            } else {
+              const blob = new Blob([fullReport], { type: 'text/plain;charset=utf-8' });
+              const url = URL.createObjectURL(blob);
+              const a = document.createElement('a');
+              a.href = url;
+              a.download = fileName;
+              document.body.appendChild(a);
+              a.click();
+              a.remove();
+              URL.revokeObjectURL(url);
+              UIManager.showToast('📄 Log descargado. Envíalo a srindetic@gmail.com (Asunto: MiCoche).');
+            }
+          } catch (err) {
+            console.warn('[LogService sendLogEmail]', err);
+            UIManager.showToast('❌ No se pudo preparar el archivo log.');
+          } finally {
+            this.isSending = false;
+            if (label) label.textContent = 'Enviar Log';
+          }
+        }
+      };
+      LogService.init();
+
+      const btnSendLog = document.getElementById('btn-send-log');
+      if (btnSendLog) {
+        btnSendLog.addEventListener('click', () => {
+          NativeBridge.hapticImpact('LIGHT');
+          LogService.sendLogEmail();
+        });
+      }
+
       // Manejo del botón Atrás de Android: cierra modales abiertos antes de minimizar la app
       window.MiCocheHandleBack = () => {
         const modalIds = [
@@ -4046,6 +4196,7 @@
       window.UIManager = UIManager;
       window.GeoService = GeoService;
       window.AppState = AppState;
+      window.LogService = LogService;
 
       // 6. Registro de Service Worker para PWA Offline (omitir dentro de Capacitor nativo)
       if ('serviceWorker' in navigator && !NativeBridge.isNative()) {

@@ -61,4 +61,13 @@ public class ParkingMonitorPlugin extends Plugin {
         ret.put("enabled", NoBtAutoParkService.isEnabled(getContext()));
         call.resolve(ret);
     }
+
+    @PluginMethod
+    public void getDiagnosticLog(PluginCall call) {
+        JSObject ret = new JSObject();
+        ret.put("nativeLogs", AppLogger.readLogs(getContext()));
+        ret.put("sdkInt", android.os.Build.VERSION.SDK_INT);
+        ret.put("deviceModel", android.os.Build.MANUFACTURER + " " + android.os.Build.MODEL);
+        call.resolve(ret);
+    }
 }

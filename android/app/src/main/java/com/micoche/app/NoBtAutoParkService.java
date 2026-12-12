@@ -112,6 +112,7 @@ public class NoBtAutoParkService extends Service {
         }
 
         startLocationUpdates();
+        AppLogger.log(this, "NoBtAutoPark", "Servicio iniciado (esperando conducción >= 20 km/h)");
         return START_STICKY;
     }
 
@@ -248,6 +249,8 @@ public class NoBtAutoParkService extends Service {
                 if (drivingReadings >= 2) {
                     isDriving = true;
                     stopDetectedSinceMs = 0L;
+                    AppLogger.log(this, "NoBtAutoPark", String.format(java.util.Locale.US,
+                        "Conducción detectada: speed=%.1fm/s acc=%.0fm", effectiveSpeed, accuracy));
                     checkHandler.removeCallbacks(stopCheckRunnable);
                     checkHandler.postDelayed(stopCheckRunnable, CHECK_INTERVAL_MS);
                 }
@@ -279,6 +282,10 @@ public class NoBtAutoParkService extends Service {
 
         if ((stoppedLongEnough || gpsLostAfterDriving) && (now - lastPromptMs >= PROMPT_COOLDOWN_MS)) {
             Location candidate = lastReliableLocation;
+            float candAcc = candidate.hasAccuracy() ? candidate.getAccuracy() : -1f;
+            AppLogger.log(this, "NoBtAutoPark", String.format(java.util.Locale.US,
+                "Parada tras conducir -> notificación 1-toque (stopped=%s gpsLost=%s acc=%.0fm)",
+                String.valueOf(stoppedLongEnough), String.valueOf(gpsLostAfterDriving), candAcc));
             lastPromptMs = now;
             resetDrivingState();
             showConfirmParkNotification(candidate);

@@ -29,6 +29,7 @@ public class BootReceiver extends BroadcastReceiver {
             }
         } catch (Exception ignored) {}
 
+        AppLogger.log(context, "BootReceiver", "Dispositivo arrancado (" + action + "), restaurando servicios");
         ParkingMonitorService.startIfSpotActive(context);
         NoBtAutoParkService.startIfEnabled(context);
     }

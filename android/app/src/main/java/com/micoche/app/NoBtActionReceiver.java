@@ -30,6 +30,9 @@ public class NoBtActionReceiver extends BroadcastReceiver {
             nm.cancel(NoBtAutoParkService.PROMPT_NOTIF_ID);
         }
 
+        if (ACTION_DISMISS_PARK.equals(action)) {
+            AppLogger.log(context, "NoBtAction", "Usuario descartó notificación de aparcamiento");
+        }
         if (ACTION_CONFIRM_PARK.equals(action)) {
             double lat = intent.getDoubleExtra("lat", 0);
             double lng = intent.getDoubleExtra("lng", 0);
@@ -54,6 +57,7 @@ public class NoBtActionReceiver extends BroadcastReceiver {
                 capPrefs.edit().putString("micoche_active_spot", spot.toString()).apply();
 
                 ParkingMonitorService.startIfSpotActive(context);
+                AppLogger.log(context, "NoBtAction", "Usuario confirmó guardar plaza desde notificación");
 
                 Intent broadcast = new Intent(CarBluetoothService.ACTION_AUTO_PARKED);
                 broadcast.setPackage(context.getPackageName());
