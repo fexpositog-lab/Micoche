@@ -88,6 +88,7 @@
     <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
 
     <queries>
+        <package android:name="com.google.android.gm" />
         <intent>
             <action android:name="android.speech.RecognitionService" />
         </intent>

@@ -112,11 +112,18 @@ public class NativeSharePlugin extends Plugin {
             shareIntent.putExtra(Intent.EXTRA_TEXT, body);
             shareIntent.putExtra(Intent.EXTRA_STREAM, contentUri);
             shareIntent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+            shareIntent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
 
-            Intent chooser = Intent.createChooser(shareIntent, "Enviar Log a " + emailTo);
-            chooser.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
-            chooser.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
-            getContext().startActivity(chooser);
+            try {
+                shareIntent.setPackage("com.google.android.gm");
+                getContext().startActivity(shareIntent);
+            } catch (android.content.ActivityNotFoundException ex) {
+                shareIntent.setPackage(null);
+                Intent chooser = Intent.createChooser(shareIntent, "Enviar Log a " + emailTo);
+                chooser.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                chooser.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+                getContext().startActivity(chooser);
+            }
 
             JSObject ret = new JSObject();
             ret.put("completed", true);
