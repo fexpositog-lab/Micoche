@@ -50,6 +50,11 @@ public class ParkingMonitorService extends Service {
 
     public static void startIfSpotActive(Context context) {
         try {
+            SharedPreferences btPrefs = context.getSharedPreferences(CarBluetoothService.PREFS_NAME, MODE_PRIVATE);
+            if (btPrefs.getBoolean(CarBluetoothService.KEY_ENABLED, false)) {
+                stopMonitoring(context);
+                return;
+            }
             SharedPreferences capPrefs = context.getSharedPreferences("CapacitorStorage", MODE_PRIVATE);
             String spotStr = capPrefs.getString("micoche_active_spot", null);
             if (spotStr == null || spotStr.trim().isEmpty() || "null".equals(spotStr)) {
@@ -82,6 +87,13 @@ public class ParkingMonitorService extends Service {
 
     @Override
     public int onStartCommand(Intent intent, int flags, int startId) {
+        SharedPreferences btPrefs = getSharedPreferences(CarBluetoothService.PREFS_NAME, MODE_PRIVATE);
+        if (btPrefs.getBoolean(CarBluetoothService.KEY_ENABLED, false)) {
+            AppLogger.log(this, "ParkingMonitor", "Auto-BT activo: liberación GPS desactivada (solo Bluetooth)");
+            stopLocationUpdates();
+            stopSelf();
+            return START_NOT_STICKY;
+        }
         JSONObject spot = readActiveSpot();
         if (spot == null) {
             AppLogger.log(this, "ParkingMonitor", "onStartCommand: sin plaza activa, deteniendo");
@@ -218,18 +230,19 @@ public class ParkingMonitorService extends Service {
             lastValidFix = loc;
         }
 
-        // Seguimiento de alejamiento a pie y retorno
+        // Seguimiento de alejamiento a pie y retorno (solo GPS preciso <= 25m para evitar rebotes de red)
         if (elapsedMs > 60000L && dist > 40f && hasReliableAccuracy) {
             hasWalkedAway = true;
         }
-        if ((hasWalkedAway || elapsedMs > 120000L) && dist <= 25f) {
+        boolean isPreciseGpsFix = LocationManager.GPS_PROVIDER.equals(loc.getProvider()) && accuracy <= 25f;
+        if ((hasWalkedAway || elapsedMs > 120000L) && isPreciseGpsFix && dist <= 20f) {
             carArrivalDetected = true;
         }
 
         // Detección de vehículo en marcha (>= 20 km/h = 5.5 m/s)
         // Solo liberar por velocidad si el usuario está en la zona de salida del coche (<= 200m)
-        // o si previamente se acercó al vehículo (carArrivalDetected). Evita falsos positivos
-        // al viajar en tranvía/bus/tren a kilómetros del coche aparcado.
+        // o si previamente se acercó al vehículo con GPS preciso (carArrivalDetected).
+        // Nunca liberar sin velocidad (>= 20 km/h) aunque dist > 200m.
         if (elapsedMs > 15000L && dist > 35f && hasReliableAccuracy) {
             boolean nearCarOrReturned = carArrivalDetected || dist <= 200f;
             if (!nearCarOrReturned) {
@@ -248,7 +261,7 @@ public class ParkingMonitorService extends Service {
                 speedConsecutiveCount = 0;
             }
 
-            if ((nearCarOrReturned && speedConsecutiveCount >= 2) || (carArrivalDetected && dist > 200f)) {
+            if (nearCarOrReturned && speedConsecutiveCount >= 2) {
                 AppLogger.log(this, "ParkingMonitor", String.format(java.util.Locale.US,
                     "Liberando plaza en segundo plano: dist=%.0fm speed=%.1fm/s count=%d arrival=%s",
                     dist, effectiveSpeed, speedConsecutiveCount, String.valueOf(carArrivalDetected)));

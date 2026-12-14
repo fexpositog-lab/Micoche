@@ -600,7 +600,7 @@
           <img src="./icons/icon-192.png" alt="MiCoche" width="28" height="28" class="w-7 h-7 rounded-lg shadow-sm" />
           <div>
             <h3 id="info-modal-title" class="text-base font-bold text-slate-100 leading-tight">MiCoche · Actualizaciones</h3>
-            <span id="app-installed-badge" class="text-[11px] font-medium text-slate-400">Versión instalada v1.4.6</span>
+            <span id="app-installed-badge" class="text-[11px] font-medium text-slate-400">Versión instalada v1.4.7</span>
           </div>
         </div>
         <button id="close-info-modal" type="button" aria-label="Cerrar información" class="text-slate-400 hover:text-white p-2 rounded-xl transition-colors">
@@ -1402,6 +1402,7 @@
       },
 
       lastDeviceName: '',
+      isEnabled: false,
 
       async refreshStatus() {
         const CarBluetooth = NativeBridge.getPlugin('CarBluetooth');
@@ -1414,6 +1415,7 @@
       },
 
       updateStatusUI(enabled, deviceName, connected = false) {
+        this.isEnabled = !!(enabled && deviceName);
         const dot = document.getElementById('bt-status-dot');
         const label = document.getElementById('bt-btn-label');
         const banner = document.getElementById('bt-active-banner');
@@ -2708,6 +2710,8 @@
 
       checkVehicleDeparture(lat, lng, accuracy = null) {
         if (!AppState.activeSpot) return;
+        // Si Auto-BT está activado, la liberación automática es exclusiva por reconexión Bluetooth
+        if (BluetoothService.isEnabled) return;
 
         const dist = GeoService.calculateDistance(
           lat,
@@ -2720,11 +2724,12 @@
         // Ignorar lecturas GPS de muy baja precisión para evitar falsos positivos
         const hasReliableAccuracy = (accuracy === null || accuracy === undefined || accuracy <= 65);
 
-        // Paso 1: Rastrear alejamiento a pie y posterior retorno al vehículo
+        // Paso 1: Rastrear alejamiento a pie y posterior retorno al vehículo (solo GPS preciso <= 25m)
         if (elapsedSinceParkMs > 60000 && dist > 40 && hasReliableAccuracy) {
           AppState.hasWalkedAwayFromCar = true;
         }
-        if ((AppState.hasWalkedAwayFromCar || elapsedSinceParkMs > 120000) && dist <= 25) {
+        const isPreciseGps = (accuracy !== null && accuracy !== undefined && accuracy <= 25);
+        if ((AppState.hasWalkedAwayFromCar || elapsedSinceParkMs > 120000) && isPreciseGps && dist <= 20) {
           AppState.carArrivalDetected = true;
         }
 
@@ -2749,8 +2754,8 @@
             AppState.speedConsecutiveCount = 0;
           }
 
-          // Liberar si circula >= 20 km/h cerca del coche en 2 lecturas seguidas o si volvió al coche y se alejó > 200m
-          if ((nearCarOrReturned && AppState.speedConsecutiveCount >= 2) || (AppState.carArrivalDetected && dist > 200)) {
+          // Liberar únicamente si circula >= 20 km/h cerca del coche en 2 lecturas seguidas (nunca a pie)
+          if (nearCarOrReturned && AppState.speedConsecutiveCount >= 2) {
             this.releaseCurrentSpot(
               '🚗 ¡Coche en marcha detectado! Plaza liberada y parquímetro cancelado.',
               true // Cerrar app para no gastar batería en segundo plano
@@ -3406,7 +3411,7 @@
 
       // Modal Información, Actualizaciones y Desarrollador
       const UpdateService = {
-        CURRENT_VERSION: '1.4.6',
+        CURRENT_VERSION: '1.4.7',
         GITHUB_REPO: 'fexpositog-lab/Micoche',
         LAST_CHECK_KEY: 'micoche_last_update_check',
         CACHED_APK_VER_KEY: 'micoche_cached_apk_version',
