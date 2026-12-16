@@ -1,0 +1,165 @@
+=== MiCoche Diagnóstico (15 días) ===
+Versión: v1.4.8
+Fecha exportación: 2026-12-16T20:35:24.113Z
+Dispositivo: Xiaomi 24069PC21G | SDK 36
+Plaza activa guardada: Sí (coordenadas ocultas por privacidad)
+Última precisión GPS: 13m
+Última velocidad: 0.0m/s
+
+=== LOG NATIVO ANDROID ===
+2026-12-12 21:10:28.949|[ParkingMonitor] Servicio iniciado para plaza activa
+2026-12-12 21:10:29.579|[ParkingMonitor] Servicio iniciado para plaza activa
+2026-12-12 21:31:11.831|[ParkingMonitor] Servicio iniciado para plaza activa
+2026-12-12 21:31:12.510|[ParkingMonitor] Servicio iniciado para plaza activa
+2026-12-13 07:16:25.264|[BootReceiver] Dispositivo arrancado (android.intent.action.BOOT_COMPLETED), restaurando servicios
+2026-12-13 07:16:25.331|[ParkingMonitor] Servicio iniciado para plaza activa
+2026-12-13 07:57:14.612|[CarBT] BT conectado: Parrot CK3100
+2026-12-13 07:57:14.651|[CarBT] Plaza liberada por reconexión BT (Parrot CK3100)
+2026-12-13 07:57:16.911|[CarBT] BT conectado: Parrot CK3100
+2026-12-13 08:32:08.537|[CarBT] BT desconectado: Parrot CK3100
+2026-12-13 08:32:08.587|[CarBT] BT desconectado: Parrot CK3100
+2026-12-13 08:32:09.439|[CarBT] Plaza guardada vía BT (Parrot CK3100) acc=56m provider=network
+2026-12-13 08:32:09.466|[ParkingMonitor] Servicio iniciado para plaza activa
+2026-12-13 08:41:44.159|[CarBT] BT conectado: Parrot CK3100
+2026-12-13 08:41:44.194|[CarBT] Plaza liberada por reconexión BT (Parrot CK3100)
+2026-12-13 08:41:47.137|[CarBT] BT conectado: Parrot CK3100
+2026-12-13 08:42:31.969|[CarBT] BT desconectado: Parrot CK3100
+2026-12-13 08:42:32.010|[CarBT] BT desconectado: Parrot CK3100
+2026-12-13 08:42:33.065|[CarBT] Plaza guardada vía BT (Parrot CK3100) acc=4m provider=gps
+2026-12-13 08:42:33.083|[ParkingMonitor] Servicio iniciado para plaza activa
+2026-12-13 08:44:39.253|[ParkingMonitor] Lectura conducción #1: dist=185m speed=8.4m/s acc=23m arrival=false
+2026-12-13 08:47:49.772|[ParkingMonitor] Velocidad ignorada fuera de zona (>200m): dist=412m speed=5.9m/s acc=11m
+2026-12-13 09:00:28.912|[ParkingMonitor] Servicio iniciado para plaza activa
+2026-12-13 09:00:29.798|[ParkingMonitor] Servicio iniciado para plaza activa
+2026-12-13 09:12:11.372|[CarBT] BT conectado: Parrot CK3100
+2026-12-13 09:12:11.424|[CarBT] Plaza liberada por reconexión BT (Parrot CK3100)
+2026-12-13 09:12:13.880|[CarBT] BT conectado: Parrot CK3100
+2026-12-13 09:13:40.140|[CarBT] BT desconectado: Parrot CK3100
+2026-12-13 09:13:40.195|[CarBT] BT desconectado: Parrot CK3100
+2026-12-13 09:13:40.435|[CarBT] Plaza guardada vía BT (Parrot CK3100) acc=4m provider=gps
+2026-12-13 09:13:40.447|[ParkingMonitor] Servicio iniciado para plaza activa
+2026-12-13 09:15:23.464|[ParkingMonitor] Lectura conducción #1: dist=51m speed=5.7m/s acc=15m arrival=false
+2026-12-13 09:19:41.236|[ParkingMonitor] Liberando plaza en segundo plano: dist=306m speed=-1.0m/s count=0 arrival=true
+2026-12-13 15:05:00.059|[CarBT] BT conectado: Parrot CK3100
+2026-12-13 15:05:02.458|[CarBT] BT conectado: Parrot CK3100
+2026-12-13 15:25:27.418|[CarBT] BT desconectado: Parrot CK3100
+2026-12-13 15:25:27.471|[CarBT] BT desconectado: Parrot CK3100
+2026-12-13 15:25:35.607|[CarBT] Plaza guardada vía BT (Parrot CK3100) acc=33m provider=gps
+2026-12-13 15:25:35.629|[ParkingMonitor] Servicio iniciado para plaza activa
+2026-12-13 15:50:09.853|[ParkingMonitor] Servicio iniciado para plaza activa
+2026-12-13 15:50:10.435|[ParkingMonitor] Servicio iniciado para plaza activa
+2026-12-13 16:52:37.559|[CarBT] BT conectado: Parrot CK3100
+2026-12-13 16:52:37.583|[CarBT] Plaza liberada por reconexión BT (Parrot CK3100)
+2026-12-13 16:52:39.799|[CarBT] BT conectado: Parrot CK3100
+2026-12-13 17:13:21.832|[CarBT] BT desconectado: Parrot CK3100
+2026-12-13 17:13:21.893|[CarBT] BT desconectado: Parrot CK3100
+2026-12-13 17:13:23.040|[CarBT] Plaza guardada vía BT (Parrot CK3100) acc=5m provider=gps
+2026-12-13 17:13:23.074|[ParkingMonitor] Servicio iniciado para plaza activa
+2026-12-14 08:57:05.023|[BootReceiver] Dispositivo arrancado (android.intent.action.BOOT_COMPLETED), restaurando servicios
+2026-12-14 08:57:05.049|[ParkingMonitor] Servicio iniciado para plaza activa
+2026-12-14 08:57:05.077|[ParkingMonitor] Servicio iniciado para plaza activa
+2026-12-14 08:57:05.658|[ParkingMonitor] Servicio iniciado para plaza activa
+2026-12-14 13:25:51.116|[CarBT] BT conectado: Parrot CK3100
+2026-12-14 13:25:51.197|[CarBT] Plaza liberada por reconexión BT (Parrot CK3100)
+2026-12-14 13:25:52.854|[CarBT] BT conectado: Parrot CK3100
+2026-12-14 13:39:35.667|[CarBT] BT desconectado: Parrot CK3100
+2026-12-14 13:39:35.721|[CarBT] BT desconectado: Parrot CK3100
+2026-12-14 13:39:47.881|[CarBT] Plaza guardada vía BT (Parrot CK3100) acc=12m provider=network
+2026-12-14 19:12:33.694|[CarBT] BT conectado: Parrot CK3100
+2026-12-14 19:12:33.772|[CarBT] Plaza liberada por reconexión BT (Parrot CK3100)
+2026-12-14 19:12:35.427|[CarBT] BT conectado: Parrot CK3100
+2026-12-14 19:25:01.145|[CarBT] BT desconectado: Parrot CK3100
+2026-12-14 19:25:01.193|[CarBT] BT desconectado: Parrot CK3100
+2026-12-14 19:25:09.225|[CarBT] Plaza guardada vía BT (Parrot CK3100) acc=15m provider=network
+2026-12-14 19:35:47.645|[CarBT] BT conectado: Parrot CK3100
+2026-12-14 19:35:47.685|[CarBT] Plaza liberada por reconexión BT (Parrot CK3100)
+2026-12-14 19:35:49.516|[CarBT] BT conectado: Parrot CK3100
+2026-12-14 19:37:16.619|[CarBT] BT desconectado: Parrot CK3100
+2026-12-14 19:37:16.683|[CarBT] BT desconectado: Parrot CK3100
+2026-12-14 19:37:27.710|[CarBT] Plaza guardada vía BT (Parrot CK3100) acc=56m provider=network
+2026-12-14 19:37:37.565|[CarBT] BT conectado: Parrot CK3100
+2026-12-14 19:37:37.588|[CarBT] Plaza liberada por reconexión BT (Parrot CK3100)
+2026-12-14 19:37:39.350|[CarBT] BT conectado: Parrot CK3100
+2026-12-14 19:43:19.742|[CarBT] BT desconectado: Parrot CK3100
+2026-12-14 19:43:19.783|[CarBT] BT desconectado: Parrot CK3100
+2026-12-14 19:43:20.865|[CarBT] Plaza guardada vía BT (Parrot CK3100) acc=9m provider=gps
+2026-12-15 08:33:30.154|[BootReceiver] Dispositivo arrancado (android.intent.action.BOOT_COMPLETED), restaurando servicios
+2026-12-15 11:32:55.809|[BootReceiver] Dispositivo arrancado (android.intent.action.BOOT_COMPLETED), restaurando servicios
+2026-12-15 14:37:06.778|[CarBT] BT conectado: Parrot CK3100
+2026-12-15 14:37:06.830|[CarBT] Plaza liberada por reconexión BT (Parrot CK3100)
+2026-12-15 14:37:08.676|[CarBT] BT conectado: Parrot CK3100
+2026-12-15 14:37:54.236|[CarBT] BT desconectado: Parrot CK3100
+2026-12-15 14:37:54.277|[CarBT] BT desconectado: Parrot CK3100
+2026-12-15 14:37:55.184|[CarBT] Plaza guardada vía BT (Parrot CK3100) acc=4m provider=gps
+2026-12-15 14:38:22.437|[CarBT] BT conectado: Parrot CK3100
+2026-12-15 14:38:22.469|[CarBT] Plaza liberada por reconexión BT (Parrot CK3100)
+2026-12-15 14:38:30.271|[CarBT] BT desconectado: Parrot CK3100
+2026-12-15 14:38:31.388|[CarBT] Plaza guardada vía BT (Parrot CK3100) acc=6m provider=gps
+2026-12-15 19:30:16.499|[CarBT] BT conectado: Parrot CK3100
+2026-12-15 19:30:18.432|[CarBT] BT conectado: Parrot CK3100
+2026-12-15 19:40:04.964|[CarBT] BT desconectado: Parrot CK3100
+2026-12-15 19:40:05.033|[CarBT] BT desconectado: Parrot CK3100
+2026-12-15 19:40:13.066|[CarBT] Plaza guardada vía BT (Parrot CK3100) acc=11m provider=gps
+2026-12-15 22:24:13.529|[CarBT] BT conectado: Parrot CK3100
+2026-12-15 22:24:13.583|[CarBT] Plaza liberada por reconexión BT (Parrot CK3100)
+2026-12-15 22:24:15.175|[CarBT] BT conectado: Parrot CK3100
+2026-12-15 22:32:00.732|[CarBT] BT desconectado: Parrot CK3100
+2026-12-15 22:32:00.785|[CarBT] BT desconectado: Parrot CK3100
+2026-12-15 22:32:01.865|[CarBT] Plaza guardada vía BT (Parrot CK3100) acc=4m provider=gps
+2026-12-16 13:41:01.891|[CarBT] Bluetooth del móvil apagado -> activando respaldo GPS
+2026-12-16 13:41:01.920|[ParkingMonitor] Servicio iniciado para plaza activa
+2026-12-16 13:45:15.012|[ParkingMonitor] Lectura conducción #1: dist=47m speed=5.5m/s acc=43m arrival=true
+2026-12-16 13:45:51.539|[ParkingMonitor] Lectura conducción #2: dist=167m speed=7.9m/s acc=4m arrival=true
+2026-12-16 13:45:51.541|[ParkingMonitor] Liberando plaza en segundo plano: dist=167m speed=7.9m/s count=2 arrival=true
+2026-12-16 13:46:58.569|[NoBtAutoPark] Servicio iniciado (esperando conducción >= 20 km/h)
+2026-12-16 13:47:23.539|[NoBtAutoPark] Conducción detectada: speed=9.0m/s acc=4m
+2026-12-16 13:47:47.572|[NoBtAutoPark] Parada tras conducir -> notificación 1-toque (stopped=false gpsLost=true acc=6m)
+2026-12-16 13:48:19.534|[NoBtAutoPark] Conducción detectada: speed=13.8m/s acc=7m
+2026-12-16 13:54:26.178|[NoBtAutoPark] Parada tras conducir -> notificación 1-toque (stopped=true gpsLost=false acc=5m)
+2026-12-16 13:55:05.639|[ParkingMonitor] Servicio iniciado para plaza activa
+2026-12-16 13:55:47.413|[ParkingMonitor] Servicio iniciado para plaza activa
+2026-12-16 14:14:22.964|[ParkingMonitor] Servicio iniciado para plaza activa
+2026-12-16 14:14:32.590|[ParkingMonitor] Servicio iniciado para plaza activa
+2026-12-16 15:26:38.350|[ParkingMonitor] Servicio iniciado para plaza activa
+2026-12-16 15:26:38.358|[NoBtAutoPark] Servicio iniciado (esperando conducción >= 20 km/h)
+2026-12-16 15:26:38.889|[ParkingMonitor] Servicio iniciado para plaza activa
+2026-12-16 15:29:37.860|[ParkingMonitor] Servicio iniciado para plaza activa
+2026-12-16 15:29:37.875|[NoBtAutoPark] Servicio iniciado (esperando conducción >= 20 km/h)
+2026-12-16 15:29:38.443|[ParkingMonitor] Servicio iniciado para plaza activa
+2026-12-16 16:45:58.937|[CarBT] Bluetooth del móvil encendido -> cediendo control a BT
+2026-12-16 21:04:16.599|[CarBT] BT conectado: Parrot CK3100
+2026-12-16 21:04:16.635|[CarBT] Plaza liberada por reconexión BT (Parrot CK3100)
+2026-12-16 21:04:18.306|[CarBT] BT conectado: Parrot CK3100
+2026-12-16 21:13:43.144|[CarBT] BT desconectado: Parrot CK3100
+2026-12-16 21:13:43.225|[CarBT] BT desconectado: Parrot CK3100
+2026-12-16 21:13:44.572|[CarBT] Plaza guardada vía BT (Parrot CK3100) acc=6m provider=gps
+2026-12-16 21:35:18.585|[NoBtAutoPark] Servicio iniciado (esperando conducción >= 20 km/h)
+
+
+=== LOG WEB ===
+2026-12-12 21:10:29|[App] Iniciada v1.4.5 (Android APK)
+2026-12-12 21:31:12|[App] Iniciada v1.4.6 (Android APK)
+2026-12-13 09:00:29|[App] Iniciada v1.4.6 (Android APK)
+2026-12-13 13:39:50|[App] Iniciada v1.4.6 (Android APK)
+2026-12-13 15:50:10|[App] Iniciada v1.4.6 (Android APK)
+2026-12-14 08:57:05|[App] Iniciada v1.4.6 (Android APK)
+2026-12-14 13:24:54|[App] Iniciada v1.4.7 (Android APK)
+2026-12-14 13:25:51|[ParkingJS] Plaza liberada: 🚗 ¡Vehículo conectado por Bluetooth! Plaza liberada.
+2026-12-14 14:34:18|[App] Iniciada v1.4.7 (Android APK)
+2026-12-14 22:28:20|[App] Iniciada v1.4.7 (Android APK)
+2026-12-15 13:32:30|[App] Iniciada v1.4.7 (Android APK)
+2026-12-15 14:07:10|[App] Iniciada v1.4.7 (Android APK)
+2026-12-15 15:16:35|[ParkingJS] Plaza liberada: 🚗 ¡Vehículo conectado por Bluetooth! Plaza liberada.
+2026-12-15 15:16:35|[ParkingJS] Plaza liberada: 🚗 ¡Vehículo conectado por Bluetooth! Plaza liberada.
+2026-12-15 15:16:39|[App] Iniciada v1.4.7 (Android APK)
+2026-12-15 15:22:24|[ParkingJS] Plaza liberada: ✅ Has recuperado tu coche. Plaza liberada.
+2026-12-16 09:04:49|[App] Iniciada v1.4.7 (Android APK)
+2026-12-16 09:41:54|[App] Iniciada v1.4.8 (Android APK)
+2026-12-16 13:46:47|[ParkingJS] Plaza liberada: 🚗 ¡Vehículo conectado por Bluetooth! Plaza liberada.
+2026-12-16 13:46:51|[App] Iniciada v1.4.8 (Android APK)
+2026-12-16 13:55:13|[ParkingJS] Plaza liberada: ✅ Has recuperado tu coche. Plaza liberada.
+2026-12-16 13:55:52|[ParkingJS] Plaza liberada: ✅ Has recuperado tu coche. Plaza liberada.
+2026-12-16 14:14:28|[ParkingJS] Plaza liberada: ✅ Has recuperado tu coche. Plaza liberada.
+2026-12-16 15:26:38|[App] Iniciada v1.4.8 (Android APK)
+2026-12-16 15:29:38|[App] Iniciada v1.4.8 (Android APK)
+2026-12-16 21:35:19|[App] Iniciada v1.4.8 (Android APK)

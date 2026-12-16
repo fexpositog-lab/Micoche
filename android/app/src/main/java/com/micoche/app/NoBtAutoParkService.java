@@ -330,18 +330,22 @@ public class NoBtAutoParkService extends Service {
                 this, 42, dismissIntent,
                 PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
 
-        Intent openIntent = new Intent(this, MainActivity.class);
-        openIntent.setFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP | Intent.FLAG_ACTIVITY_CLEAR_TOP);
-        PendingIntent openPi = PendingIntent.getActivity(
-                this, 43, openIntent,
+        Intent openConfirmIntent = new Intent(this, NoBtActionReceiver.class);
+        openConfirmIntent.setAction(NoBtActionReceiver.ACTION_CONFIRM_PARK);
+        openConfirmIntent.putExtra("lat", loc.getLatitude());
+        openConfirmIntent.putExtra("lng", loc.getLongitude());
+        openConfirmIntent.putExtra("timestamp", System.currentTimeMillis());
+        openConfirmIntent.putExtra("openApp", true);
+        PendingIntent openPi = PendingIntent.getBroadcast(
+                this, 43, openConfirmIntent,
                 PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
 
         NotificationCompat.Builder builder = new NotificationCompat.Builder(this, CHANNEL_PROMPT_ID)
                 .setSmallIcon(R.mipmap.ic_launcher)
                 .setContentTitle("🚗 ¿Has aparcado aquí?")
-                .setContentText("Parada detectada tras circular. Toca Guardar plaza si bajaste de tu coche.")
+                .setContentText("Toca esta notificación o \"Guardar plaza\" para registrar el coche.")
                 .setStyle(new NotificationCompat.BigTextStyle()
-                        .bigText("Se detectó una parada tras conducir. Pulsa \"Guardar plaza\" para registrar el punto exterior antes de entrar a techo."))
+                        .bigText("Se detectó una parada tras conducir. Toca la notificación o pulsa \"Guardar plaza\" para registrar la ubicación."))
                 .setPriority(NotificationCompat.PRIORITY_HIGH)
                 .setCategory(NotificationCompat.CATEGORY_RECOMMENDATION)
                 .setAutoCancel(true)

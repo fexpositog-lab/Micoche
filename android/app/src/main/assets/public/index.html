@@ -608,7 +608,7 @@
           <img src="./icons/icon-192.png" alt="MiCoche" width="28" height="28" class="w-7 h-7 rounded-lg shadow-sm" />
           <div>
             <h3 id="info-modal-title" class="text-base font-bold text-slate-100 leading-tight">MiCoche · Actualizaciones</h3>
-            <span id="app-installed-badge" class="text-[11px] font-medium text-slate-400">Versión instalada v1.4.8</span>
+            <span id="app-installed-badge" class="text-[11px] font-medium text-slate-400">Versión instalada v1.4.9</span>
           </div>
         </div>
         <button id="close-info-modal" type="button" aria-label="Cerrar información" class="text-slate-400 hover:text-white p-2 rounded-xl transition-colors">
@@ -749,7 +749,7 @@
         </div>
       </div>
 
-      <p id="info-footer-version" class="text-[11px] text-slate-400 text-center pb-1">MiCoche v1.4.8</p>
+      <p id="info-footer-version" class="text-[11px] text-slate-400 text-center pb-1">MiCoche v1.4.9</p>
     </div>
   </div>
 
@@ -1378,7 +1378,10 @@
               UIManager.setMode(2);
               OfflineMapService.cacheParkingRadius(spot.lat, spot.lng);
               NativeBridge.hapticNotification('SUCCESS');
-              UIManager.showToast('🚗 ¡Aparcamiento guardado vía Bluetooth!');
+              const msg = spot.autoNoBt
+                ? '🚗 ¡Plaza guardada (Auto Sin-BT)!'
+                : '🚗 ¡Aparcamiento guardado vía Bluetooth!';
+              UIManager.showToast(msg);
             });
 
             CarBluetooth.addListener('carAutoRecovered', (data) => {
@@ -2290,6 +2293,7 @@
       userSpeed: null, // Velocidad en m/s (proporcionada por GPS)
       pinnedLat: null, // Punto elegido para aparcar (por defecto userLat)
       pinnedLng: null,
+      manualPinMoved: false, // Solo true si el usuario tocó o arrastró el pin manualmente en Modo 1
       activeSpot: null,
       activePhotoUrl: null,
       activeView: 'map', // 'map' | 'compass'
@@ -2413,6 +2417,7 @@
         // Evento de toque en el mapa para afinar el punto en Estado 1
         this.map.on('click', (e) => {
           if (AppState.currentMode === 1) {
+            AppState.manualPinMoved = true;
             AppState.pinnedLat = e.latlng.lat;
             AppState.pinnedLng = e.latlng.lng;
             this.updateCarPinMarker(AppState.pinnedLat, AppState.pinnedLng, true);
@@ -2468,17 +2473,29 @@
             fillOpacity: 0.1
           }).addTo(this.map);
 
-          // Si estamos en Estado 1 y aún no hemos fijado pin manual, centrar aquí
-          if (AppState.currentMode === 1 && !AppState.pinnedLat) {
+          // Si estamos en Estado 1 y no se movió el pin manualmente, mantener el puntero en la ubicación del móvil
+          if (AppState.currentMode === 1 && !AppState.manualPinMoved) {
             AppState.pinnedLat = lat;
             AppState.pinnedLng = lng;
-            this.updateCarPinMarker(lat, lng, false);
+            this.updateCarPinMarker(lat, lng, true);
             this.map.setView([lat, lng], 17);
           }
         } else {
           this.userMarker.setLatLng([lat, lng]);
           this.userAccuracyCircle.setLatLng([lat, lng]);
           this.userAccuracyCircle.setRadius(accuracy);
+
+          if (AppState.currentMode === 1 && !AppState.manualPinMoved) {
+            const movedDist = (AppState.pinnedLat != null && AppState.pinnedLng != null)
+              ? GeoService.calculateDistance(AppState.pinnedLat, AppState.pinnedLng, lat, lng)
+              : 999;
+            AppState.pinnedLat = lat;
+            AppState.pinnedLng = lng;
+            this.updateCarPinMarker(lat, lng, true);
+            if (movedDist > 25 && this.map) {
+              this.map.panTo([lat, lng]);
+            }
+          }
         }
 
         this.updateGPSPill(accuracy);
@@ -2508,6 +2525,7 @@
           this.carMarker = L.marker([lat, lng], { icon: carIcon, draggable: isDraggable }).addTo(this.map);
           this.carMarker.on('dragend', (e) => {
             const pos = e.target.getLatLng();
+            AppState.manualPinMoved = true;
             AppState.pinnedLat = pos.lat;
             AppState.pinnedLng = pos.lng;
           });
@@ -2769,6 +2787,7 @@
 
       releaseCurrentSpot(toastMsg = 'Plaza liberada', autoExit = false) {
         if (!AppState.activeSpot) return;
+        AppState.manualPinMoved = false;
         if (window.LogService) LogService.log('ParkingJS', `Plaza liberada: ${toastMsg}`);
 
         NativeBridge.hapticNotification('SUCCESS');
@@ -3196,6 +3215,10 @@
         if (AppState.currentMode === 2 && AppState.activeSpot) {
           UIManager.fitMapBounds();
         } else if (AppState.userLat) {
+          AppState.manualPinMoved = false;
+          AppState.pinnedLat = AppState.userLat;
+          AppState.pinnedLng = AppState.userLng;
+          UIManager.updateCarPinMarker(AppState.userLat, AppState.userLng, true);
           UIManager.map.setView([AppState.userLat, AppState.userLng], 17);
         }
       });
@@ -3414,7 +3437,7 @@
 
       // Modal Información, Actualizaciones y Desarrollador
       const UpdateService = {
-        CURRENT_VERSION: '1.4.8',
+        CURRENT_VERSION: '1.4.9',
         GITHUB_REPO: 'fexpositog-lab/Micoche',
         LAST_CHECK_KEY: 'micoche_last_update_check',
         CACHED_APK_VER_KEY: 'micoche_cached_apk_version',
@@ -4193,6 +4216,12 @@
         if (document.visibilityState === 'visible') {
           UpdateService.checkWeeklyUpdate(false);
           BluetoothService.refreshStatus();
+          if (AppState.currentMode === 1 && !AppState.manualPinMoved && AppState.userLat && AppState.userLng) {
+            AppState.pinnedLat = AppState.userLat;
+            AppState.pinnedLng = AppState.userLng;
+            UIManager.updateCarPinMarker(AppState.userLat, AppState.userLng, true);
+            if (UIManager.map) UIManager.map.panTo([AppState.userLat, AppState.userLng]);
+          }
         }
       });
 
