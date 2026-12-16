@@ -48,6 +48,7 @@ public class CarBluetoothService extends Service {
     public static final String KEY_LAST_CAR_LAT = "last_car_lat";
     public static final String KEY_LAST_CAR_LNG = "last_car_lng";
     public static final String KEY_LAST_CAR_TIME = "last_car_time";
+    public static final String KEY_LAST_BT_EVENT_MS = "last_bt_event_ms";
 
     public static final String ACTION_AUTO_PARKED = "com.micoche.app.CAR_AUTO_PARKED";
     public static final String ACTION_AUTO_RECOVERED = "com.micoche.app.CAR_AUTO_RECOVERED";
@@ -135,6 +136,25 @@ public class CarBluetoothService extends Service {
                 String action = intent.getAction();
                 if (action == null) return;
 
+                if (BluetoothAdapter.ACTION_STATE_CHANGED.equals(action)) {
+                    int btState = intent.getIntExtra(BluetoothAdapter.EXTRA_STATE, BluetoothAdapter.ERROR);
+                    SharedPreferences prefs = getSharedPreferences(PREFS_NAME, MODE_PRIVATE);
+                    String targetName = prefs.getString(KEY_NAME, "tu coche");
+                    if (btState == BluetoothAdapter.STATE_OFF) {
+                        AppLogger.log(context, "CarBT", "Bluetooth del móvil apagado -> activando respaldo GPS");
+                        setConnectionState(false, targetName, true);
+                        stopConnectionPolling();
+                        stopCarLocationBuffer();
+                        ParkingMonitorService.startIfSpotActive(context);
+                    } else if (btState == BluetoothAdapter.STATE_ON) {
+                        AppLogger.log(context, "CarBT", "Bluetooth del móvil encendido -> cediendo control a BT");
+                        if (prefs.getBoolean(KEY_ENABLED, false)) {
+                            ParkingMonitorService.stopMonitoring(context);
+                        }
+                    }
+                    return;
+                }
+
                 BluetoothDevice device = getDeviceFromIntent(intent);
                 if (device == null) return;
 
@@ -175,6 +195,7 @@ public class CarBluetoothService extends Service {
         filter.addAction(BluetoothDevice.ACTION_ACL_CONNECTED);
         filter.addAction(BluetoothHeadset.ACTION_CONNECTION_STATE_CHANGED);
         filter.addAction(BluetoothA2dp.ACTION_CONNECTION_STATE_CHANGED);
+        filter.addAction(BluetoothAdapter.ACTION_STATE_CHANGED);
 
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
             registerReceiver(btReceiver, filter, Context.RECEIVER_EXPORTED);
@@ -199,6 +220,7 @@ public class CarBluetoothService extends Service {
 
     private void onTargetDisconnected(String targetName) {
         long now = System.currentTimeMillis();
+        getSharedPreferences(PREFS_NAME, MODE_PRIVATE).edit().putLong(KEY_LAST_BT_EVENT_MS, now).apply();
         AppLogger.log(this, "CarBT", "BT desconectado: " + targetName);
         setConnectionState(false, targetName, true);
         stopConnectionPolling();
@@ -268,6 +290,18 @@ public class CarBluetoothService extends Service {
         if (connectionPollRunnable != null) {
             pollHandler.removeCallbacks(connectionPollRunnable);
             connectionPollRunnable = null;
+        }
+    }
+
+    public static boolean isEffective(Context context) {
+        if (context == null) return false;
+        SharedPreferences prefs = context.getSharedPreferences(PREFS_NAME, MODE_PRIVATE);
+        if (!prefs.getBoolean(KEY_ENABLED, false)) return false;
+        try {
+            BluetoothAdapter adapter = BluetoothAdapter.getDefaultAdapter();
+            return adapter != null && adapter.isEnabled();
+        } catch (Exception e) {
+            return false;
         }
     }
 

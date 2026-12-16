@@ -227,12 +227,14 @@ public class CarBluetoothPlugin extends Plugin {
         String address = prefs.getString(CarBluetoothService.KEY_MAC, "");
         String name = prefs.getString(CarBluetoothService.KEY_NAME, "");
         boolean connected = enabled && CarBluetoothService.isTargetDeviceConnected(getContext(), address);
+        boolean effective = CarBluetoothService.isEffective(getContext());
 
         JSObject ret = new JSObject();
         ret.put("enabled", enabled);
         ret.put("address", address);
         ret.put("name", name);
         ret.put("connected", connected);
+        ret.put("effective", effective);
         call.resolve(ret);
     }
 

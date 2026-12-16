@@ -212,8 +212,20 @@ public class NoBtAutoParkService extends Service {
         monitoring = false;
     }
 
+    private boolean isCarBtConnectedOrRecent() {
+        try {
+            SharedPreferences prefs = getSharedPreferences(CarBluetoothService.PREFS_NAME, MODE_PRIVATE);
+            if (!prefs.getBoolean(CarBluetoothService.KEY_ENABLED, false)) return false;
+            if (prefs.getBoolean(CarBluetoothService.KEY_CONNECTED, false)) return true;
+            long lastBtEvent = prefs.getLong(CarBluetoothService.KEY_LAST_BT_EVENT_MS, 0L);
+            return lastBtEvent > 0L && (System.currentTimeMillis() - lastBtEvent) < 30000L;
+        } catch (Exception e) {
+            return false;
+        }
+    }
+
     private void evaluateLocation(Location loc) {
-        if (hasActiveSpot()) {
+        if (hasActiveSpot() || isCarBtConnectedOrRecent()) {
             resetDrivingState();
             return;
         }

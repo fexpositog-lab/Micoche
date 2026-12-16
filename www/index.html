@@ -393,6 +393,14 @@
         </div>
       </div>
 
+      <!-- Fila compacta debajo de Auto-BT e Historial: Auto-aparcar sin Bluetooth -->
+      <div class="flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-slate-950/60 border border-white/5">
+        <span class="text-xs font-semibold text-slate-300 truncate">Auto-aparcar sin Bluetooth</span>
+        <button id="btn-toggle-nobt" type="button" role="switch" aria-checked="false" class="px-3 py-1.5 rounded-lg bg-slate-800 border border-white/10 text-slate-300 text-xs font-bold shrink-0 active:scale-95 transition-all">
+          Desactivado
+        </button>
+      </div>
+
       <!-- Botón Maestro "HE APARCADO AQUÍ" (64px altura, alto contraste) -->
       <button id="btn-park-here" type="button" class="w-full h-16 rounded-2xl bg-gradient-to-r from-emerald-500 to-emerald-600 hover:from-emerald-400 hover:to-emerald-500 active:scale-[0.98] text-slate-950 font-black text-lg tracking-wide shadow-[0_8px_30px_rgb(16,185,129,0.35)] flex items-center justify-center gap-3 transition-all">
         <svg class="w-7 h-7 text-slate-950" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
@@ -600,7 +608,7 @@
           <img src="./icons/icon-192.png" alt="MiCoche" width="28" height="28" class="w-7 h-7 rounded-lg shadow-sm" />
           <div>
             <h3 id="info-modal-title" class="text-base font-bold text-slate-100 leading-tight">MiCoche · Actualizaciones</h3>
-            <span id="app-installed-badge" class="text-[11px] font-medium text-slate-400">Versión instalada v1.4.7</span>
+            <span id="app-installed-badge" class="text-[11px] font-medium text-slate-400">Versión instalada v1.4.8</span>
           </div>
         </div>
         <button id="close-info-modal" type="button" aria-label="Cerrar información" class="text-slate-400 hover:text-white p-2 rounded-xl transition-colors">
@@ -741,7 +749,7 @@
         </div>
       </div>
 
-      <p id="info-footer-version" class="text-[11px] text-slate-400 text-center pb-1">MiCoche 1.3.0</p>
+      <p id="info-footer-version" class="text-[11px] text-slate-400 text-center pb-1">MiCoche v1.4.8</p>
     </div>
   </div>
 
@@ -777,19 +785,6 @@
         <span class="text-xs font-semibold text-slate-300">Dispositivos emparejados:</span>
         <div id="bt-devices-list" class="flex flex-col gap-2 max-h-48 overflow-y-auto no-scrollbar">
           <p class="text-xs text-slate-500 py-3 text-center">Cargando dispositivos...</p>
-        </div>
-      </div>
-
-      <!-- Sección opcional: Auto-aparcar sin Bluetooth (Conducir -> Parar) -->
-      <div class="pt-3 border-t border-white/10 flex flex-col gap-2">
-        <div class="flex items-center justify-between gap-3">
-          <div class="flex flex-col min-w-0">
-            <span class="text-xs font-bold text-slate-100">Auto-aparcar sin Bluetooth</span>
-            <span class="text-[11px] text-slate-400 leading-snug">Detecta paradas tras conducir (&ge; 20 km/h &rarr; parar) y pregunta en 1 toque antes de guardar.</span>
-          </div>
-          <button id="btn-toggle-nobt" type="button" role="switch" aria-checked="false" class="px-3 py-2 rounded-xl bg-slate-800 border border-white/10 text-slate-300 text-xs font-bold shrink-0 active:scale-95 transition-all">
-            Desactivado
-          </button>
         </div>
       </div>
     </div>
@@ -1403,19 +1398,27 @@
 
       lastDeviceName: '',
       isEnabled: false,
+      isEffectiveFlag: false,
+
+      isEffective() {
+        return !!(this.isEnabled && this.isEffectiveFlag);
+      },
 
       async refreshStatus() {
+        this.refreshNoBtStatus();
         const CarBluetooth = NativeBridge.getPlugin('CarBluetooth');
         if (!NativeBridge.isNative() || !CarBluetooth) return;
         try {
           const status = await CarBluetooth.getStatus();
           this.lastDeviceName = status.name || '';
+          this.isEffectiveFlag = (status.effective !== undefined) ? !!status.effective : !!status.enabled;
           this.updateStatusUI(!!status.enabled, status.name, !!status.connected);
         } catch (e) {}
       },
 
       updateStatusUI(enabled, deviceName, connected = false) {
         this.isEnabled = !!(enabled && deviceName);
+        if (!this.isEnabled) this.isEffectiveFlag = false;
         const dot = document.getElementById('bt-status-dot');
         const label = document.getElementById('bt-btn-label');
         const banner = document.getElementById('bt-active-banner');
@@ -2710,8 +2713,8 @@
 
       checkVehicleDeparture(lat, lng, accuracy = null) {
         if (!AppState.activeSpot) return;
-        // Si Auto-BT está activado, la liberación automática es exclusiva por reconexión Bluetooth
-        if (BluetoothService.isEnabled) return;
+        // Si Auto-BT está activado Y el Bluetooth del móvil encendido, la liberación es exclusiva por BT
+        if (BluetoothService.isEffective()) return;
 
         const dist = GeoService.calculateDistance(
           lat,
@@ -3411,7 +3414,7 @@
 
       // Modal Información, Actualizaciones y Desarrollador
       const UpdateService = {
-        CURRENT_VERSION: '1.4.7',
+        CURRENT_VERSION: '1.4.8',
         GITHUB_REPO: 'fexpositog-lab/Micoche',
         LAST_CHECK_KEY: 'micoche_last_update_check',
         CACHED_APK_VER_KEY: 'micoche_cached_apk_version',
@@ -3426,6 +3429,8 @@
         init() {
           const installedBadge = document.getElementById('app-installed-badge');
           if (installedBadge) installedBadge.textContent = `Versión instalada v${this.CURRENT_VERSION}`;
+          const footerVer = document.getElementById('info-footer-version');
+          if (footerVer) footerVer.textContent = `MiCoche v${this.CURRENT_VERSION}`;
           this.renderPlatformMode();
           this.updateLastCheckedLabel();
           this.updateShareApkSubtitle();
@@ -4187,6 +4192,7 @@
       document.addEventListener('visibilitychange', () => {
         if (document.visibilityState === 'visible') {
           UpdateService.checkWeeklyUpdate(false);
+          BluetoothService.refreshStatus();
         }
       });
 

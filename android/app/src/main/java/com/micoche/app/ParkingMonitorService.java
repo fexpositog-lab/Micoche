@@ -50,8 +50,7 @@ public class ParkingMonitorService extends Service {
 
     public static void startIfSpotActive(Context context) {
         try {
-            SharedPreferences btPrefs = context.getSharedPreferences(CarBluetoothService.PREFS_NAME, MODE_PRIVATE);
-            if (btPrefs.getBoolean(CarBluetoothService.KEY_ENABLED, false)) {
+            if (CarBluetoothService.isEffective(context)) {
                 stopMonitoring(context);
                 return;
             }
@@ -87,9 +86,8 @@ public class ParkingMonitorService extends Service {
 
     @Override
     public int onStartCommand(Intent intent, int flags, int startId) {
-        SharedPreferences btPrefs = getSharedPreferences(CarBluetoothService.PREFS_NAME, MODE_PRIVATE);
-        if (btPrefs.getBoolean(CarBluetoothService.KEY_ENABLED, false)) {
-            AppLogger.log(this, "ParkingMonitor", "Auto-BT activo: liberación GPS desactivada (solo Bluetooth)");
+        if (CarBluetoothService.isEffective(this)) {
+            AppLogger.log(this, "ParkingMonitor", "Auto-BT efectivo (BT encendido): liberación GPS desactivada");
             stopLocationUpdates();
             stopSelf();
             return START_NOT_STICKY;
