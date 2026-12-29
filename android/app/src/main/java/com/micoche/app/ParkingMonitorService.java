@@ -44,6 +44,7 @@ public class ParkingMonitorService extends Service {
 
     private Location lastValidFix = null;
     private int speedConsecutiveCount = 0;
+    private long lastSpeedReadingMs = 0L;
     private boolean hasWalkedAway = false;
     private boolean carArrivalDetected = false;
     private long trackedSpotTimestamp = 0L;
@@ -106,6 +107,7 @@ public class ParkingMonitorService extends Service {
             trackedSpotTimestamp = spotTs;
             lastValidFix = null;
             speedConsecutiveCount = 0;
+            lastSpeedReadingMs = 0L;
             hasWalkedAway = false;
             carArrivalDetected = false;
         }
@@ -228,30 +230,35 @@ public class ParkingMonitorService extends Service {
             lastValidFix = loc;
         }
 
-        // Seguimiento de alejamiento a pie y retorno (solo GPS preciso <= 25m para evitar rebotes de red)
+        // Seguimiento de alejamiento a pie y retorno (GPS preciso <= 30m)
         if (elapsedMs > 60000L && dist > 40f && hasReliableAccuracy) {
             hasWalkedAway = true;
         }
-        boolean isPreciseGpsFix = LocationManager.GPS_PROVIDER.equals(loc.getProvider()) && accuracy <= 25f;
-        if ((hasWalkedAway || elapsedMs > 120000L) && isPreciseGpsFix && dist <= 20f) {
+        boolean isPreciseGpsFix = LocationManager.GPS_PROVIDER.equals(loc.getProvider()) && accuracy <= 30f;
+        if ((hasWalkedAway || elapsedMs > 120000L) && isPreciseGpsFix && dist <= 35f) {
             carArrivalDetected = true;
         }
 
         // Detección de vehículo en marcha (>= 20 km/h = 5.5 m/s)
-        // Solo liberar por velocidad si el usuario está en la zona de salida del coche (<= 200m)
-        // o si previamente se acercó al vehículo con GPS preciso (carArrivalDetected).
-        // Nunca liberar sin velocidad (>= 20 km/h) aunque dist > 200m.
+        // Zona de salida ampliada a 300m. Si Lectura #1 ocurrió dentro (<=300m),
+        // la Lectura #2 en <=60s puede completar la liberación aunque ya haya rebasado los 300m.
+        long nowMs = System.currentTimeMillis();
+        if (speedConsecutiveCount > 0 && (nowMs - lastSpeedReadingMs) > 90000L) {
+            speedConsecutiveCount = 0;
+        }
         if (elapsedMs > 15000L && dist > 35f && hasReliableAccuracy) {
-            boolean nearCarOrReturned = carArrivalDetected || dist <= 200f;
+            boolean startedNearCar = speedConsecutiveCount >= 1 && (nowMs - lastSpeedReadingMs) <= 60000L;
+            boolean nearCarOrReturned = carArrivalDetected || dist <= 300f || startedNearCar;
             if (!nearCarOrReturned) {
                 if (speedConsecutiveCount > 0 || effectiveSpeed >= 5.5f) {
                     AppLogger.log(this, "ParkingMonitor", String.format(java.util.Locale.US,
-                        "Velocidad ignorada fuera de zona (>200m): dist=%.0fm speed=%.1fm/s acc=%.0fm",
+                        "Velocidad ignorada fuera de zona (>300m): dist=%.0fm speed=%.1fm/s acc=%.0fm",
                         dist, effectiveSpeed, accuracy));
                 }
                 speedConsecutiveCount = 0;
             } else if (effectiveSpeed >= 5.5f) {
                 speedConsecutiveCount++;
+                lastSpeedReadingMs = nowMs;
                 AppLogger.log(this, "ParkingMonitor", String.format(java.util.Locale.US,
                     "Lectura conducción #%d: dist=%.0fm speed=%.1fm/s acc=%.0fm arrival=%s",
                     speedConsecutiveCount, dist, effectiveSpeed, accuracy, String.valueOf(carArrivalDetected)));

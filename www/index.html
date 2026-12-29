@@ -608,7 +608,7 @@
           <img src="./icons/icon-192.png" alt="MiCoche" width="28" height="28" class="w-7 h-7 rounded-lg shadow-sm" />
           <div>
             <h3 id="info-modal-title" class="text-base font-bold text-slate-100 leading-tight">MiCoche · Actualizaciones</h3>
-            <span id="app-installed-badge" class="text-[11px] font-medium text-slate-400">Versión instalada v1.4.9</span>
+            <span id="app-installed-badge" class="text-[11px] font-medium text-slate-400">Versión instalada v1.5.0</span>
           </div>
         </div>
         <button id="close-info-modal" type="button" aria-label="Cerrar información" class="text-slate-400 hover:text-white p-2 rounded-xl transition-colors">
@@ -749,7 +749,7 @@
         </div>
       </div>
 
-      <p id="info-footer-version" class="text-[11px] text-slate-400 text-center pb-1">MiCoche v1.4.9</p>
+      <p id="info-footer-version" class="text-[11px] text-slate-400 text-center pb-1">MiCoche v1.5.0</p>
     </div>
   </div>
 
@@ -2303,6 +2303,7 @@
       carArrivalDetected: false, // Banderola: El usuario se alejó y volvió a <=25m de la plaza
       hasWalkedAwayFromCar: false, // Banderola: El usuario se alejó >40m tras aparcar
       speedConsecutiveCount: 0, // Muestras de velocidad de vehículo (>20 km/h)
+      lastSpeedReadingMs: 0,
       lastGpsFix: null, // Última posición GPS válida para calcular velocidad de respaldo
       walkingModeActive: false,
       toastTimer: null,
@@ -2745,31 +2746,36 @@
         // Ignorar lecturas GPS de muy baja precisión para evitar falsos positivos
         const hasReliableAccuracy = (accuracy === null || accuracy === undefined || accuracy <= 65);
 
-        // Paso 1: Rastrear alejamiento a pie y posterior retorno al vehículo (solo GPS preciso <= 25m)
+        // Paso 1: Rastrear alejamiento a pie y posterior retorno al vehículo (GPS preciso <= 30m)
         if (elapsedSinceParkMs > 60000 && dist > 40 && hasReliableAccuracy) {
           AppState.hasWalkedAwayFromCar = true;
         }
-        const isPreciseGps = (accuracy !== null && accuracy !== undefined && accuracy <= 25);
-        if ((AppState.hasWalkedAwayFromCar || elapsedSinceParkMs > 120000) && isPreciseGps && dist <= 20) {
+        const isPreciseGps = (accuracy !== null && accuracy !== undefined && accuracy <= 30);
+        if ((AppState.hasWalkedAwayFromCar || elapsedSinceParkMs > 120000) && isPreciseGps && dist <= 35) {
           AppState.carArrivalDetected = true;
         }
 
         // Paso 2: Detección directa de circulación en vehículo (>= 20 km/h)
-        // Solo aplica en la zona de salida del coche (<= 200m) o si previamente volvió al vehículo.
-        // Evita falsos positivos al coger un tranvía, autobús o tren lejos del coche aparcado.
+        // Zona de salida ampliada a 300m; si Lectura #1 ocurrió dentro, Lectura #2 en <=60s completa la liberación.
+        const nowMs = Date.now();
+        if (AppState.speedConsecutiveCount > 0 && (nowMs - (AppState.lastSpeedReadingMs || 0)) > 90000) {
+          AppState.speedConsecutiveCount = 0;
+        }
         if (elapsedSinceParkMs > 15000 && dist > 35 && hasReliableAccuracy) {
           // 5.5 m/s = ~20 km/h (velocidad típica de vehículo rodando)
           const speed = AppState.userSpeed;
           const isDrivingSpeed = (speed !== null && speed >= 5.5);
-          const nearCarOrReturned = AppState.carArrivalDetected || dist <= 200;
+          const startedNearCar = AppState.speedConsecutiveCount >= 1 && (nowMs - (AppState.lastSpeedReadingMs || 0)) <= 60000;
+          const nearCarOrReturned = AppState.carArrivalDetected || dist <= 300 || startedNearCar;
 
           if (!nearCarOrReturned) {
             if (AppState.speedConsecutiveCount > 0 || isDrivingSpeed) {
-              if (window.LogService) LogService.log('DepartureJS', `Velocidad ignorada (>200m sin cercanía): dist=${Math.round(dist)}m speed=${speed !== null ? speed.toFixed(1) : 'null'}m/s acc=${accuracy ?? 'null'}m`);
+              if (window.LogService) LogService.log('DepartureJS', `Velocidad ignorada (>300m sin cercanía): dist=${Math.round(dist)}m speed=${speed !== null ? speed.toFixed(1) : 'null'}m/s acc=${accuracy ?? 'null'}m`);
             }
             AppState.speedConsecutiveCount = 0;
           } else if (isDrivingSpeed) {
             AppState.speedConsecutiveCount = (AppState.speedConsecutiveCount || 0) + 1;
+            AppState.lastSpeedReadingMs = nowMs;
             if (window.LogService) LogService.log('DepartureJS', `Conducción #${AppState.speedConsecutiveCount}: dist=${Math.round(dist)}m speed=${speed.toFixed(1)}m/s acc=${accuracy ?? 'null'}m`);
           } else if (speed !== null && speed < 4.0) {
             AppState.speedConsecutiveCount = 0;
@@ -3437,7 +3443,7 @@
 
       // Modal Información, Actualizaciones y Desarrollador
       const UpdateService = {
-        CURRENT_VERSION: '1.4.9',
+        CURRENT_VERSION: '1.5.0',
         GITHUB_REPO: 'fexpositog-lab/Micoche',
         LAST_CHECK_KEY: 'micoche_last_update_check',
         CACHED_APK_VER_KEY: 'micoche_cached_apk_version',
